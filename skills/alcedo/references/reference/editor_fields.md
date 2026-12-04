@@ -47,7 +47,13 @@ fields at their reset values. Read the values with `editor.get` before you chang
   image has no input profile: `editor.get` does not return the field, and `editor.set` on it
   answers `-32602`.
 - **Display transform** (`odt`): `method` is `open_drt` (OpenDRT, the default), `aces_2_0`
-  (ACES 2.0), or `film_print` (Film Print, the film simulation). See [Film print](#film-print).
+  (ACES 2.0), `film_print` (Film Print, the film simulation), or `aldrt` (ALDRT). See
+  [Film print](#film-print).
+- **ALDRT** (`aldrt_contrast`, `aldrt_mid_grey`, `aldrt_purity`, `aldrt_rolloff`,
+  `aldrt_coupling`, `aldrt_hue_flow`, `aldrt_gamut_hue_flow`): the 7 values of ALDRT, each its
+  own scalar field and its own history row. ALDRT reads them with method `aldrt` and with the
+  Negative Scan form of Film Print. A value outside the range answers `-32602`. ALDRT renders
+  on Vulkan; on another GPU backend the render reports that ALDRT is not implemented.
 
 ## Film print
 
@@ -76,7 +82,7 @@ The film print has three forms. Each form reads these properties of `odt`:
 | --- | --- | --- | --- |
 | Print | a negative (`list` `negative`) and a print material other than `negative_scan` | `negative`, `print_material`, `scene_light`, `light_spread`, `halation`, `enlarger_flare` | Rec. 709 SDR: `encoding_space` `rec709` and `peak_luminance` 100; `encoding_eotf` is one of the Rec. 709 values. Another space or peak is rejected. |
 | Colour reversal film (light table) | a film of `list` `reversal` | `negative`, `scene_light`, `light_spread`, `halation`, `enlarger_flare` (here the flare of the loupe, which lifts the shadows of the slide); the stored `print_material` is not read | Rec. 709 SDR, as the print |
-| Negative Scan | a negative and `print_material` `negative_scan` | `negative`, `scene_light`, `light_spread`, `halation`, the scan settings (`auto`, `auto_strength`, `auto_density`, `scan_contrast`, `scan_exposure_stops`, `cyan`, `magenta`, `yellow`, `black`), the scanner (`scanner_red_nm`, `scanner_green_nm`, `scanner_blue_nm`, `scanner_width_nm`, `scanner_light`), and the OpenDRT settings (`look_preset`, `tonescale_preset`, `creative_white`); no `enlarger_flare` | OpenDRT with the encodings of `odt` (`encoding_space`, `encoding_eotf`, `peak_luminance`), SDR or HDR |
+| Negative Scan | a negative and `print_material` `negative_scan` | `negative`, `scene_light`, `light_spread`, `halation`, the scan settings (`auto`, `auto_strength`, `auto_density`, `scan_contrast`, `scan_exposure_stops`, `cyan`, `magenta`, `yellow`, `black`), the scanner (`scanner_red_nm`, `scanner_green_nm`, `scanner_blue_nm`, `scanner_width_nm`, `scanner_light`), and the ALDRT fields (`aldrt_contrast` to `aldrt_gamut_hue_flow`); no `enlarger_flare` | ALDRT with the encodings of `odt` (`encoding_space`, `encoding_eotf`, `peak_luminance`), SDR or HDR |
 
 What the properties do:
 
@@ -128,6 +134,13 @@ These tables are generated from [editor_catalog.json](editor_catalog.json) (`edi
 | `sharpen` |  | post | 0 to 100 | 1 | 0 | 0 |
 | `film_grain` |  | post | 0 to 200 | 1 | 0 | 0 |
 | `halation` |  | post | 0 to 100 | 1 | 0 | 0 |
+| `aldrt_contrast` |  | display | 0.8 to 1.8 | 0.01 | 2 | 1.2 |
+| `aldrt_mid_grey` |  | display | 0.06 to 0.18 | 0.001 | 3 | 0.1 |
+| `aldrt_purity` |  | display | 0.5 to 2 | 0.01 | 2 | 1.28 |
+| `aldrt_rolloff` |  | display | 0.5 to 3 | 0.01 | 2 | 1.9 |
+| `aldrt_coupling` |  | display | 0.8 to 1 | 0.01 | 2 | 1 |
+| `aldrt_hue_flow` |  | display | 0 to 2 | 0.01 | 2 | 0.8 |
+| `aldrt_gamut_hue_flow` |  | display | 0 to 2 | 0.01 | 2 | 0.7 |
 
 ### Object fields
 
@@ -145,7 +158,7 @@ Reset value: `{"film_format": "35mm"}`
 
 | Property | Type | Range or values | Step | Decimals |
 | --- | --- | --- | --- | --- |
-| `method` | option | `default` (Auto), `legacy` (Legacy), `neural_engine` (Neural) |  |  |
+| `method` | option | `default` (Auto), `legacy` (Legacy), `neural_engine` (Neural), `lmmse` (LMMSE) |  |  |
 | `highlights_reconstruct` | boolean |  |  |  |
 
 Reset value: `{"highlights_reconstruct": true, "method": "default"}`
@@ -187,9 +200,9 @@ Reset value: `{"angle_degrees": 0, "aspect_height": 1, "aspect_preset": "free", 
 
 | Property | Type | Range or values | Step | Decimals |
 | --- | --- | --- | --- | --- |
-| `method` | option | `aces_2_0` (ACES 2.0), `open_drt` (OpenDRT), `film_print` (Film Print) |  |  |
+| `method` | option | `aces_2_0` (ACES 2.0), `open_drt` (OpenDRT), `film_print` (Film Print), `aldrt` (ALDRT) |  |  |
 | `encoding_space` | option | `rec709` (Rec.709), `p3_d65` (P3-D65), `rec2020` (Rec.2020) |  |  |
-| `encoding_eotf` | option | `bt1886` (BT.1886), `gamma_2_2` (Gamma 2.2), `srgb_piecewise` (sRGB), `st2084` (ST 2084 (PQ)), `hlg` (HLG) |  |  |
+| `encoding_eotf` | option | `srgb_piecewise` (sRGB), `gamma_2_2` (Gamma 2.2), `bt1886` (BT.1886), `gamma_2_6` (Gamma 2.6), `gamma_1_8` (Gamma 1.8), `st2084` (ST 2084 (PQ)), `hlg` (HLG), `linear` (Linear) |  |  |
 | `peak_luminance` | number | 100 to 1000 | 1 | 0 |
 | `limiting_space` | option | `rec709` (Rec.709), `rec2020` (Rec.2020), `p3_d65` (P3-D65) |  |  |
 | `look_preset` | option | `standard` (Standard), `arriba` (Arriba), `sylvan` (Sylvan), `colorful` (Colorful), `aery` (Aery), `dystopic` (Dystopic), `umbra` (Umbra), `custom` (Custom) |  |  |
@@ -218,11 +231,7 @@ Reset value: `{"angle_degrees": 0, "aspect_height": 1, "aspect_preset": "free", 
 
 Reset value: `{"auto": "neutral", "auto_density": 0, "auto_strength": 0.5, "black": 1, "creative_white": "use_look_preset", "cyan": 0, "encoding_eotf": "gamma_2_2", "encoding_space": "rec709", "enlarger_flare": 0.01, "halation": 1, "light_spread": 1, "limiting_space": "rec709", "look_preset": "standard", "magenta": 0, "method": "open_drt", "negative": "kodak_5207", "peak_luminance": 100, "print_material": "kodak_endura_premier", "scan_contrast": 1, "scan_exposure_stops": 0, "scanner_blue_nm": 450, "scanner_green_nm": 545, "scanner_light": "halogen", "scanner_red_nm": 650, "scanner_width_nm": 40, "scene_light": "as_shot", "tonescale_preset": "use_look_preset", "yellow": 0}`
 
-Valid `encoding_eotf` values of each `encoding_space`:
-
-- `p3_d65`: `gamma_2_2`, `srgb_piecewise`, `st2084`
-- `rec2020`: `st2084`, `hlg`
-- `rec709`: `bt1886`, `gamma_2_2`, `srgb_piecewise`
+Each `encoding_space` is valid with each `encoding_eotf`. The display transform reads `peak_luminance` for these `encoding_eotf` values only: `st2084`, `hlg`, `linear`.
 
 #### `color_temp` (raw panel)
 

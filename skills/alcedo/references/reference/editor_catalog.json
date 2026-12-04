@@ -183,6 +183,10 @@
             {
               "label": "Neural",
               "value": "neural_engine"
+            },
+            {
+              "label": "LMMSE",
+              "value": "lmmse"
             }
           ],
           "type": "option"
@@ -393,25 +397,14 @@
       }
     },
     {
-      "encoding_eotf_by_space": {
-        "p3_d65": [
-          "gamma_2_2",
-          "srgb_piecewise",
-          "st2084"
-        ],
-        "rec2020": [
-          "st2084",
-          "hlg"
-        ],
-        "rec709": [
-          "bt1886",
-          "gamma_2_2",
-          "srgb_piecewise"
-        ]
-      },
       "field": "odt",
       "kind": "object",
       "panel": "display",
+      "peak_luminance_eotfs": [
+        "st2084",
+        "hlg",
+        "linear"
+      ],
       "properties": [
         {
           "name": "method",
@@ -427,6 +420,10 @@
             {
               "label": "Film Print",
               "value": "film_print"
+            },
+            {
+              "label": "ALDRT",
+              "value": "aldrt"
             }
           ],
           "type": "option"
@@ -453,16 +450,24 @@
           "name": "encoding_eotf",
           "options": [
             {
-              "label": "BT.1886",
-              "value": "bt1886"
+              "label": "sRGB",
+              "value": "srgb_piecewise"
             },
             {
               "label": "Gamma 2.2",
               "value": "gamma_2_2"
             },
             {
-              "label": "sRGB",
-              "value": "srgb_piecewise"
+              "label": "BT.1886",
+              "value": "bt1886"
+            },
+            {
+              "label": "Gamma 2.6",
+              "value": "gamma_2_6"
+            },
+            {
+              "label": "Gamma 1.8",
+              "value": "gamma_1_8"
             },
             {
               "label": "ST 2084 (PQ)",
@@ -471,6 +476,10 @@
             {
               "label": "HLG",
               "value": "hlg"
+            },
+            {
+              "label": "Linear",
+              "value": "linear"
             }
           ],
           "type": "option"
@@ -1112,6 +1121,76 @@
         "tonescale_preset": "use_look_preset",
         "yellow": 0
       }
+    },
+    {
+      "field": "aldrt_contrast",
+      "kind": "scalar",
+      "panel": "display",
+      "ui_decimals": 2,
+      "ui_default": 1.2,
+      "ui_max": 1.8,
+      "ui_min": 0.8,
+      "ui_step": 0.01
+    },
+    {
+      "field": "aldrt_mid_grey",
+      "kind": "scalar",
+      "panel": "display",
+      "ui_decimals": 3,
+      "ui_default": 0.1,
+      "ui_max": 0.18,
+      "ui_min": 0.06,
+      "ui_step": 0.001
+    },
+    {
+      "field": "aldrt_purity",
+      "kind": "scalar",
+      "panel": "display",
+      "ui_decimals": 2,
+      "ui_default": 1.28,
+      "ui_max": 2,
+      "ui_min": 0.5,
+      "ui_step": 0.01
+    },
+    {
+      "field": "aldrt_rolloff",
+      "kind": "scalar",
+      "panel": "display",
+      "ui_decimals": 2,
+      "ui_default": 1.9,
+      "ui_max": 3,
+      "ui_min": 0.5,
+      "ui_step": 0.01
+    },
+    {
+      "field": "aldrt_coupling",
+      "kind": "scalar",
+      "panel": "display",
+      "ui_decimals": 2,
+      "ui_default": 1,
+      "ui_max": 1,
+      "ui_min": 0.8,
+      "ui_step": 0.01
+    },
+    {
+      "field": "aldrt_hue_flow",
+      "kind": "scalar",
+      "panel": "display",
+      "ui_decimals": 2,
+      "ui_default": 0.8,
+      "ui_max": 2,
+      "ui_min": 0,
+      "ui_step": 0.01
+    },
+    {
+      "field": "aldrt_gamut_hue_flow",
+      "kind": "scalar",
+      "panel": "display",
+      "ui_decimals": 2,
+      "ui_default": 0.7,
+      "ui_max": 2,
+      "ui_min": 0,
+      "ui_step": 0.01
     },
     {
       "field": "color_temp",
