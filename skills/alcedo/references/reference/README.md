@@ -1,6 +1,6 @@
 # Command reference
 
-Protocol version 1, Alcedo Studio 0.3.7. `alcedo-cli schema` prints the same list from a running
+Protocol version 1, Alcedo Studio 0.3.8. `alcedo-cli schema` prints the same list from a running
 session.
 
 Each section has the description, the parameters, and the result. These parts are generated
@@ -15,9 +15,9 @@ written by hand. Every command also accepts
 | --- | --- |
 | [Session](session.md) | `session.ping`, `session.describe`, `state.get`, `session.shutdown` |
 | [Control](control.md) | `control.acquire`, `control.release`, `control.get` |
-| [Project](project.md) | `project.create`, `project.open`, `project.save`, `project.close` |
-| [Library](library.md) | `library.import`, `library.folders`, `library.list`, `library.stats`, `library.info`, `library.thumbnail`, `library.thumbnails`, `library.rate`, `library.color_label`, `library.delete_mark`, `library.color_labels`, `library.color_label_name.set`, `library.delete`, `library.mounts`, `library.mount`, `library.sync`, `library.unmount`, `library.selection.get`, `library.selection.set` |
-| [Tasks](tasks.md) | `tasks.list`, `tasks.wait` |
+| [Project](project.md) | `project.create`, `project.open`, `project.save`, `project.close`, `project.maintenance.scan`, `project.maintenance.findings`, `project.maintenance.remove_selected` |
+| [Library](library.md) | `library.import`, `library.folders`, `library.folder.create`, `library.folder.rename`, `library.folder.move`, `library.folder.delete`, `library.link`, `library.list`, `library.stats`, `library.info`, `library.thumbnail`, `library.thumbnails`, `library.rate`, `library.color_label`, `library.delete_mark`, `library.color_labels`, `library.color_label_name.set`, `library.delete`, `library.mounts`, `library.mount`, `library.sync`, `library.unmount`, `library.mount.locate`, `library.mount.locate_photo`, `library.mount.remove_missing`, `library.mounts.wait_idle`, `library.volumes.arrived`, `library.selection.get`, `library.selection.set` |
+| [Tasks](tasks.md) | `tasks.list`, `tasks.wait`, `tasks.cancel` |
 | [Editor](editor.md) | `editor.open`, `editor.close`, `editor.catalog`, `editor.get`, `editor.set`, `editor.batch_set`, `editor.undo`, `editor.redo`, `editor.history`, `editor.actions` |
 | [Render](render.md) | `render.preview` |
 | [Nodes](nodes.md) | `nodes.list`, `nodes.set_visibility` |

@@ -63,7 +63,7 @@ alcedo-cli --json call editor.set '{"field":"odt","value":{"method":"film_print"
 method Film Print already, a write of one `editor_value` alone changes only that film or print
 material. A colour reversal film has no print: it reads no `print_material`, and the stored print
 material stays. Print material `negative_scan` selects Negative Scan: a film scanner reads the
-negative, and the OpenDRT settings of `odt` show the positive. See
+negative, and ALDRT shows the positive with the ALDRT fields and the encodings of `odt`. See
 [Editor fields](editor_fields.md#film-print) for the properties of each form.
 
 **Warnings**

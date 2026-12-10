@@ -58,7 +58,7 @@ The CLI selects the session in this order:
 | Project | Opened or created at start (`--project` or `--create`) | The project that the window has open; can be none |
 | Agent control | Always held; `control.*` reports `held: true` | Needed for state-changing commands |
 | Library selection | None (`library.selection.*` gives `-32001`) | The selection of the library view |
-| Editor rendering | Off-screen, with the editor backend of `--editor-backend` (Windows default: OpenCL) | The window viewport |
+| Editor rendering | Off-screen | The window viewport |
 | End | `alcedo-cli session stop` or `session.shutdown` | The user quits the application |
 
 `session.describe` and `state.get` report `host_mode`.
@@ -107,6 +107,8 @@ The numbers start at 1 in each process. A task object has `task_id`, `kind`, `st
 - `tasks.wait {"idle": true}` waits until no import, export, or background task runs. Use it
   before you read results that a task writes, and before `session stop`.
 - `tasks.list` lists the tasks that have not finished.
+- `tasks.cancel {"task_id": "bgtask-4"}` cancels a task, as its cancel button in the task
+  list does.
 
 ## Notifications
 
@@ -167,7 +169,7 @@ units. `editor.catalog` gives the range, step, and reset value of each field; se
 `-32602`, not clamped.
 
 A photo that has no edits starts with the default look of Alcedo Studio, not with the reset
-values of the catalog: exposure +1.5, contrast 15, saturation 30. Read the current values with
+values of the catalog: exposure +1.5 and saturation 15. Read the current values with
 `editor.get` before you change them. `editor.set` writes an absolute value; it does not add to
 the current value.
 

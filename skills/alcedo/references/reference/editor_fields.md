@@ -5,8 +5,8 @@ the numbers that the editor panels show. A value outside the range, an unknown p
 unknown option is rejected with `-32602`; it is not clamped.
 
 The **reset value** is the value of the panel reset. A photo without edits starts with the
-default look of Alcedo Studio instead: exposure +1.5, contrast 15, saturation 30, and the other
-fields at their reset values. Read the values with `editor.get` before you change them.
+default look of Alcedo Studio instead: exposure +1.5, saturation 15, and the other fields at
+their reset values. Read the values with `editor.get` before you change them.
 
 ## Notes on the fields
 
@@ -46,8 +46,24 @@ fields at their reset values. Read the values with `editor.get` before you chang
 - **Input profile:** `input_profile` applies only to a raster image, not to a RAW image. A RAW
   image has no input profile: `editor.get` does not return the field, and `editor.set` on it
   answers `-32602`.
-- **Display transform** (`odt`): `method` is `open_drt` (OpenDRT, the default), `aces_2_0`
-  (ACES 2.0), or `film_print` (Film Print, the film simulation). See [Film print](#film-print).
+- **Display transform** (`odt`): `method` is `aldrt` (ALDRT, the default), `aces_2_0`
+  (ACES 2.0), or `film_print` (Film Print, the film simulation). See
+  [Film print](#film-print). The method `open_drt` (OpenDRT) and its properties `look_preset`,
+  `tonescale_preset`, and `creative_white` are removed: a write that gives one of them answers
+  `-32602`. A photo that was stored with OpenDRT reads as `aldrt`.
+- **ALDRT** (`aldrt_contrast`, `aldrt_mid_grey`, `aldrt_purity`, `aldrt_rolloff`,
+  `aldrt_coupling`, `aldrt_hue_flow`, `aldrt_gamut_hue_flow`): the 7 values of ALDRT, each its
+  own scalar field and its own history row. ALDRT reads them with method `aldrt` and with the
+  Negative Scan form of Film Print. A value outside the range answers `-32602`.
+- **HLS** (`hls`): eight hue bands. `bands` gives the center hue of each band in degrees, and
+  `hue_shift`, `lightness`, `chroma`, and `hue_smoothness` (the width of the band) each have
+  one value for each band, in the order of `bands`. A new HLS has the named bands 10, 40, 61,
+  95, 184, 246, 268, 290 (Red, Orange, Yellow, Green, Aqua, Blue, Purple, Magenta) with the
+  widths 30, 21, 21, 34, 45, 22, 22, 22. A photo whose HLS was changed before Alcedo Studio
+  0.3.8 keeps the uniform bands 0, 45, 90, 135, 180, 225, 270, 315. `bands` must be one of
+  these two lists, and `hue`, the band that the panel shows, must be one of the values of
+  `bands`; another value answers `-32602`. Read `hls` with `editor.get` first, then change the
+  list items of the bands that you want, for example the second item of `chroma` for Orange.
 
 ## Film print
 
@@ -76,7 +92,7 @@ The film print has three forms. Each form reads these properties of `odt`:
 | --- | --- | --- | --- |
 | Print | a negative (`list` `negative`) and a print material other than `negative_scan` | `negative`, `print_material`, `scene_light`, `light_spread`, `halation`, `enlarger_flare` | Rec. 709 SDR: `encoding_space` `rec709` and `peak_luminance` 100; `encoding_eotf` is one of the Rec. 709 values. Another space or peak is rejected. |
 | Colour reversal film (light table) | a film of `list` `reversal` | `negative`, `scene_light`, `light_spread`, `halation`, `enlarger_flare` (here the flare of the loupe, which lifts the shadows of the slide); the stored `print_material` is not read | Rec. 709 SDR, as the print |
-| Negative Scan | a negative and `print_material` `negative_scan` | `negative`, `scene_light`, `light_spread`, `halation`, the scan settings (`auto`, `auto_strength`, `auto_density`, `scan_contrast`, `scan_exposure_stops`, `cyan`, `magenta`, `yellow`, `black`), the scanner (`scanner_red_nm`, `scanner_green_nm`, `scanner_blue_nm`, `scanner_width_nm`, `scanner_light`), and the OpenDRT settings (`look_preset`, `tonescale_preset`, `creative_white`); no `enlarger_flare` | OpenDRT with the encodings of `odt` (`encoding_space`, `encoding_eotf`, `peak_luminance`), SDR or HDR |
+| Negative Scan | a negative and `print_material` `negative_scan` | `negative`, `scene_light`, `light_spread`, `halation`, the scan settings (`auto`, `auto_strength`, `auto_density`, `scan_contrast`, `scan_exposure_stops`, `cyan`, `magenta`, `yellow`, `black`), the scanner (`scanner_red_nm`, `scanner_green_nm`, `scanner_blue_nm`, `scanner_width_nm`, `scanner_light`), and the ALDRT fields (`aldrt_contrast` to `aldrt_gamut_hue_flow`); no `enlarger_flare` | ALDRT with the encodings of `odt` (`encoding_space`, `encoding_eotf`, `peak_luminance`), SDR or HDR |
 
 What the properties do:
 
@@ -128,6 +144,13 @@ These tables are generated from [editor_catalog.json](editor_catalog.json) (`edi
 | `sharpen` |  | post | 0 to 100 | 1 | 0 | 0 |
 | `film_grain` |  | post | 0 to 200 | 1 | 0 | 0 |
 | `halation` |  | post | 0 to 100 | 1 | 0 | 0 |
+| `aldrt_contrast` |  | display | 0.8 to 1.8 | 0.01 | 2 | 1.2 |
+| `aldrt_mid_grey` |  | display | 0.06 to 0.18 | 0.001 | 3 | 0.1 |
+| `aldrt_purity` |  | display | 0.5 to 2 | 0.01 | 2 | 1.28 |
+| `aldrt_rolloff` |  | display | 0.5 to 3 | 0.01 | 2 | 1.28 |
+| `aldrt_coupling` |  | display | 0.8 to 1 | 0.01 | 2 | 1 |
+| `aldrt_hue_flow` |  | display | 0 to 2 | 0.01 | 2 | 0.8 |
+| `aldrt_gamut_hue_flow` |  | display | 0 to 2 | 0.01 | 2 | 0.7 |
 
 ### Object fields
 
@@ -145,7 +168,7 @@ Reset value: `{"film_format": "35mm"}`
 
 | Property | Type | Range or values | Step | Decimals |
 | --- | --- | --- | --- | --- |
-| `method` | option | `default` (Auto), `legacy` (Legacy), `neural_engine` (Neural) |  |  |
+| `method` | option | `default` (Auto), `legacy` (Legacy), `neural_engine` (Neural), `lmmse` (LMMSE) |  |  |
 | `highlights_reconstruct` | boolean |  |  |  |
 
 Reset value: `{"highlights_reconstruct": true, "method": "default"}`
@@ -187,14 +210,11 @@ Reset value: `{"angle_degrees": 0, "aspect_height": 1, "aspect_preset": "free", 
 
 | Property | Type | Range or values | Step | Decimals |
 | --- | --- | --- | --- | --- |
-| `method` | option | `aces_2_0` (ACES 2.0), `open_drt` (OpenDRT), `film_print` (Film Print) |  |  |
+| `method` | option | `aldrt` (ALDRT), `aces_2_0` (ACES 2.0), `film_print` (Film Print) |  |  |
 | `encoding_space` | option | `rec709` (Rec.709), `p3_d65` (P3-D65), `rec2020` (Rec.2020) |  |  |
-| `encoding_eotf` | option | `bt1886` (BT.1886), `gamma_2_2` (Gamma 2.2), `srgb_piecewise` (sRGB), `st2084` (ST 2084 (PQ)), `hlg` (HLG) |  |  |
+| `encoding_eotf` | option | `srgb_piecewise` (sRGB), `gamma_2_2` (Gamma 2.2), `bt1886` (BT.1886), `gamma_2_6` (Gamma 2.6), `gamma_1_8` (Gamma 1.8), `st2084` (ST 2084 (PQ)), `hlg` (HLG), `linear` (Linear) |  |  |
 | `peak_luminance` | number | 100 to 1000 | 1 | 0 |
 | `limiting_space` | option | `rec709` (Rec.709), `rec2020` (Rec.2020), `p3_d65` (P3-D65) |  |  |
-| `look_preset` | option | `standard` (Standard), `arriba` (Arriba), `sylvan` (Sylvan), `colorful` (Colorful), `aery` (Aery), `dystopic` (Dystopic), `umbra` (Umbra), `custom` (Custom) |  |  |
-| `tonescale_preset` | option | `use_look_preset` (Use Look Preset), `low_contrast` (Low Contrast), `medium_contrast` (Medium Contrast), `high_contrast` (High Contrast), `arriba_tonescale` (Arriba Tonescale), `sylvan_tonescale` (Sylvan Tonescale), `colorful_tonescale` (Colorful Tonescale), `aery_tonescale` (Aery Tonescale), `dystopic_tonescale` (Dystopic Tonescale), `umbra_tonescale` (Umbra Tonescale), `aces_1_x` (ACES 1.x), `aces_2_0` (ACES 2.0), `marvelous_tonscape` (Marvelous Tonscape), `dagrinchi_tonegroan` (Dagrinchi Tonegroan), `custom` (Custom) |  |  |
-| `creative_white` | option | `use_look_preset` (Use Look Preset), `d93` (D93), `d75` (D75), `d65` (D65), `d60` (D60), `d55` (D55), `d50` (D50) |  |  |
 | `negative` | option | `kodak_5207` (Kodak Vision3 250D 5207), `kodak_5219` (Kodak Vision3 500T 5219), `kodak_5213` (Kodak Vision3 200T 5213), `kodak_5203` (Kodak Vision3 50D 5203), `kodak_5206` (Kodak Verita 200D 5206), `kodak_portra_400` (Kodak Portra 400), `kodak_portra_160` (Kodak Portra 160), `kodak_portra_800` (Kodak Portra 800), `kodak_ektar_100` (Kodak Ektar 100), `kodak_gold_200` (Kodak Gold 200), `kodak_ultramax_400` (Kodak Ultramax 400), `fuji_eterna_500` (Fuji Eterna 500), `fuji_eterna_500_vivid` (Fuji Eterna 500 Vivid), `fuji_pro_400h` (Fuji Pro 400H), `fuji_pro_160c` (Fuji Pro 160C), `fuji_pro_160s` (Fuji Pro 160S), `fuji_natura_1600` (Fuji Natura 1600), `fuji_superia_xtra_400` (Fuji Superia X-Tra 400), `fuji_superia_reala` (Fuji Superia Reala), `fuji_c200` (Fuji C200), `kodak_5277` (Kodak Vision 320T 5277), `kodak_5293` (Kodak EXR 200T 5293), `kodak_exr_5248` (Kodak EXR 100T 5248), `kodak_5248` (Kodak 5248), `kodak_5247` (Kodak 5247), `kodak_5247_II` (Kodak 5247 II), `kodak_5250` (Kodak 5250), `kodak_vericolor_iii` (Kodak Vericolor III), `kodak_aerocolor` (Kodak Aerocolor IV 2460), `agfa_vista_100` (Agfa Vista 100), `fuji_velvia_50` (Fujichrome Velvia 50), `fuji_velvia_100` (Fujichrome Velvia 100), `fuji_provia_100f` (Fujichrome Provia 100F), `fuji_astia_100f` (Fujichrome Astia 100F), `kodak_ektachrome_e100` (Kodak Ektachrome E100) |  |  |
 | `print_material` | option | `negative_scan` (Negative Scan), `cine_look` (Cine Look (2383)), `kodak_2383` (Kodak Vision 2383), `kodak_endura_premier` (Kodak Endura Premier Paper), `kodak_portra_endura` (Kodak Portra Endura Paper), `kodak_supra_endura` (Kodak Supra Endura Paper), `kodak_2393` (Kodak Vision Premier 2393), `fuji_3513di` (Fuji Eterna-CP Type 3513DI), `fuji_3523XD` (Fuji Eterna-CP 3523XD), `fuji_ca_maxima` (Fuji Crystal Archive Maxima), `fuji_ca_dpII` (Fuji Crystal Archive DPII), `fuji_ca_pdII` (Fuji Crystal Archive Pro PDII), `fuji_ca_super_c` (Fuji Crystal Archive Super Type C), `fujiflex_new` (Fujiflex Crystal Archive New Version), `fujiflex_old` (Fujiflex Crystal Archive Old Version), `kodak_duraflex_plus` (Kodak Duraflex Plus), `kodak_5383` (Kodak 5383), `kodak_5384` (Kodak 5384), `kodak_5381` (Kodak 5381), `kodak_exr_5386` (Kodak EXR 5386) |  |  |
 | `scene_light` | option | `reference` (Reference), `as_shot` (As Shot), `daylight` (Daylight), `tungsten` (Tungsten), `fluorescent` (Fluorescent), `led` (LED), `sodium` (Sodium), `street_mixed` (Street Mixed), `street_sodium` (Street Sodium), `street_led` (Street LED), `interior_warm` (Interior Warm), `interior_office` (Interior Office) |  |  |
@@ -216,13 +236,9 @@ Reset value: `{"angle_degrees": 0, "aspect_height": 1, "aspect_preset": "free", 
 | `scanner_width_nm` | number | 10 to 120 | 5 | 0 |
 | `scanner_light` | option | `halogen` (Halogen), `equal_energy` (Equal Energy) |  |  |
 
-Reset value: `{"auto": "neutral", "auto_density": 0, "auto_strength": 0.5, "black": 1, "creative_white": "use_look_preset", "cyan": 0, "encoding_eotf": "gamma_2_2", "encoding_space": "rec709", "enlarger_flare": 0.01, "halation": 1, "light_spread": 1, "limiting_space": "rec709", "look_preset": "standard", "magenta": 0, "method": "open_drt", "negative": "kodak_5207", "peak_luminance": 100, "print_material": "kodak_endura_premier", "scan_contrast": 1, "scan_exposure_stops": 0, "scanner_blue_nm": 450, "scanner_green_nm": 545, "scanner_light": "halogen", "scanner_red_nm": 650, "scanner_width_nm": 40, "scene_light": "as_shot", "tonescale_preset": "use_look_preset", "yellow": 0}`
+Reset value: `{"auto": "neutral", "auto_density": 0, "auto_strength": 0.5, "black": 1, "cyan": 0, "encoding_eotf": "gamma_2_2", "encoding_space": "rec709", "enlarger_flare": 0.01, "halation": 1, "light_spread": 1, "limiting_space": "rec709", "magenta": 0, "method": "aldrt", "negative": "kodak_5207", "peak_luminance": 100, "print_material": "kodak_endura_premier", "scan_contrast": 1, "scan_exposure_stops": 0, "scanner_blue_nm": 450, "scanner_green_nm": 545, "scanner_light": "halogen", "scanner_red_nm": 650, "scanner_width_nm": 40, "scene_light": "as_shot", "yellow": 0}`
 
-Valid `encoding_eotf` values of each `encoding_space`:
-
-- `p3_d65`: `gamma_2_2`, `srgb_piecewise`, `st2084`
-- `rec2020`: `st2084`, `hlg`
-- `rec709`: `bt1886`, `gamma_2_2`, `srgb_piecewise`
+Each `encoding_space` is valid with each `encoding_eotf`. The display transform reads `peak_luminance` for these `encoding_eotf` values only: `st2084`, `hlg`, `linear`.
 
 #### `color_temp` (raw panel)
 
@@ -247,13 +263,14 @@ Reset value: `{"temperature": 5999.9931640625, "tint": 9.711277961730957}`
 
 | Property | Type | Range or values | Step | Decimals |
 | --- | --- | --- | --- | --- |
-| `hue` | number | 0 to 315 | 45 | 0 |
+| `hue` | number | 0 to 360 | 1 | 0 |
+| `bands` | number_list | 8 numbers, 0 to 360 | 1 | 0 |
 | `hue_shift` | number_list | 8 numbers, -30 to 30 | 1 | 0 |
 | `lightness` | number_list | 8 numbers, -100 to 100 | 1 | 0 |
 | `chroma` | number_list | 8 numbers, -100 to 100 | 1 | 0 |
 | `hue_smoothness` | number_list | 8 numbers, 1 to 180 | 1 | 0 |
 
-Reset value: `{"chroma": [0, 0, 0, 0, 0, 0, 0, 0], "hue": 0, "hue_shift": [0, 0, 0, 0, 0, 0, 0, 0], "hue_smoothness": [45, 45, 45, 45, 45, 45, 45, 45], "lightness": [0, 0, 0, 0, 0, 0, 0, 0]}`
+Reset value: `{"bands": [10, 40, 61, 95, 184, 246, 268, 290], "chroma": [0, 0, 0, 0, 0, 0, 0, 0], "hue": 10, "hue_shift": [0, 0, 0, 0, 0, 0, 0, 0], "hue_smoothness": [30, 21, 21, 34, 45, 22, 22, 22], "lightness": [0, 0, 0, 0, 0, 0, 0, 0]}`
 
 #### `color_wheel` (look panel)
 
