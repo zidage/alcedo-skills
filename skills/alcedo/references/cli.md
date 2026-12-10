@@ -88,8 +88,8 @@ the session selection failed, and 3 when the connection was lost (it stops at on
 
 ```text
 alcedo-cli session start --headless (--project <path> | --create <folder>,<name>)
-    [--editor-backend cuda|opencl|metal] [--viewport <w>x<h>] [--settings-dir <dir>]
-    [--log-file <path>] [--host-binary <path>]
+    [--viewport <w>x<h>] [--settings-dir <dir>] [--log-file <path>] [--host-binary <path>]
+    [--mount-watcher on|off]
 ```
 
 Starts `alcedo_main --headless` and waits until its session answers `session.ping`. The host
@@ -99,11 +99,11 @@ keeps running after `alcedo-cli` exits.
 | --- | --- |
 | `--project <path>` | Open this packed project (`.alcd`). |
 | `--create <folder>,<name>` | Create the project `<folder>/<name>.alcd` and open it. The folder must exist. |
-| `--editor-backend` | The GPU backend of the editor. Windows default: `opencl`. macOS: `metal`. |
 | `--viewport <w>x<h>` | The size of the off-screen editor viewport. Default `1920x1080`. |
 | `--settings-dir <dir>` | Keep the application settings in this folder instead of the user settings. |
 | `--log-file <path>` | Write the host log to this file. |
 | `--host-binary <path>` | The host program. Default: see [Installation](installation.md#where-the-programs-are). |
+| `--mount-watcher on\|off` | A test option. With `off`, a change of a mounted directory starts no scan until `library.sync`. |
 
 The session name is `--session`, or `default`. When a live session already has the name, the
 command fails with exit code 2. When the host exits before it is ready, the command prints the

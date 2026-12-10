@@ -80,7 +80,9 @@ alcedo-cli call library.mounts
 After a change on the disk, `library.mounts.wait_idle` answers when the automatic scans have
 ended. When the directory moved, `library.mount.locate` binds the mount to the new location.
 `library.mount.locate_photo` gives one missing photo its file again, and
-`library.mount.remove_missing` removes the missing photos of a mount from the project.
+`library.mount.remove_missing` removes the missing photos of a mount from the project. For the
+photos that are not in a mounted folder, see
+[`project.maintenance.scan`](reference/project.md#projectmaintenancescan).
 
 ```bash
 alcedo-cli call library.mounts.wait_idle '{"timeout_ms":600000}'
@@ -159,7 +161,7 @@ Version, and the editor saves it.
    {"element_id":1,"head_commit":null,"image_id":1,"state":"Interactive","values":{"color_temp":{"kelvin":5121.59033203125,"mode":"as_shot","tint":14.783473014831543},"crop_rotate":{"angle_degrees":0,"aspect_height":1,"aspect_preset":"free","aspect_width":1,"height":1,"width":1,"x":0,"y":0},"exposure":1.5}}
    ```
 
-   A photo without edits has the default look: exposure +1.5, contrast 15, saturation 30.
+   A photo without edits has the default look: exposure +1.5 and saturation 15.
 
 2. Render a preview. It is the display-referred image that the user sees.
 
@@ -398,7 +400,7 @@ have, use a LUT ([Apply a LUT](#apply-a-lut)).
    ```
 
    Open the PNG and judge the look. Fit `exposure` and the tone fields to the film: a film print
-   has its own tone curve, so the photo often needs a different exposure than with OpenDRT.
+   has its own tone curve, so the photo often needs a different exposure than with ALDRT.
 
 4. Finish the look when the preview asks for it:
    - `film_format`: `{"film_format":"16mm"}` for coarser grain and more halation, `70mm` for a
@@ -414,7 +416,7 @@ have, use a LUT ([Apply a LUT](#apply-a-lut)).
    Write these with `editor.set` on `odt` (the photo has method Film Print now, so a partial value
    is enough) or with one `editor.batch_set`. Render a new preview after each change.
 
-To go back to the default display transform, write `{"method":"open_drt"}` to `odt`; it sets
+To go back to the default display transform, write `{"method":"aldrt"}` to `odt`; it sets
 `film_grain` to 0. `adjustments.items` names the selection in the Display Transform item, for
 example `Film Print, Kodak Portra 400, Kodak Vision 2383`.
 

@@ -140,7 +140,7 @@ This light correction is only for a request that names no look. Do not add a cre
 (strong contrast, saturation, grading, LUTs, film grain, vignettes) in a default retouch. When
 the photo already looks good, leave it and say so. When the user asks for a style, a mood, a
 film look, or something creative, follow "Serve the user's request" instead. The default look of
-a photo without edits is exposure +1.5, contrast 15, saturation 30: change from those values.
+a photo without edits is exposure +1.5 and saturation 15: change from those values.
 
 ## Edit loop
 
