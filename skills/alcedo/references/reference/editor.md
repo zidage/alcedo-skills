@@ -86,7 +86,7 @@ alcedo-cli --json call editor.close
 <!-- BEGIN GENERATED: editor.catalog -->
 Changes state: no.
 
-Returns every editor field that editor.set accepts, in UI units: the values that the editor panels show. A scalar field has its range (ui_min, ui_max), default, step, and shown decimals. An object field lists its properties (number range, boolean, string, or option list, or a list of numbers) and its default object; a write may give some of the properties. A model field (curve, lut) takes its Model JSON, described in model_shape; a lut write gives the complete value, and a curve write gives one or more of its four curves. A Kelvin property also has its slider position scale (ui_slider), and odt lists the valid encoding_eotf values of each encoding_space. A value outside the range or the option list is rejected; it is not clamped.
+Returns every editor field that editor.set accepts, in UI units: the values that the editor panels show. A scalar field has its range (ui_min, ui_max), default, step, and shown decimals. An object field lists its properties (number range, boolean, string, or option list, or a list of numbers) and its default object; a write may give some of the properties. A model field (curve, lut) takes its Model JSON, described in model_shape; a lut write gives the complete value, and a curve write gives one or more of its four curves. A Kelvin property also has its slider position scale (ui_slider). Each odt encoding_space is valid with each encoding_eotf, and odt lists the encoding_eotf values for which the display transform reads peak_luminance (peak_luminance_eotfs). A value outside the range or the option list is rejected; it is not clamped.
 
 **Parameters**
 
@@ -98,14 +98,11 @@ No parameters other than `timeout_ms`.
 | --- | --- | --- | --- |
 | `fields` | array of object | yes |  |
 | `fields[].aliases` | array of string | no |  |
-| `fields[].encoding_eotf_by_space` | object | no |  |
-| `fields[].encoding_eotf_by_space.p3_d65` | array of string | yes |  |
-| `fields[].encoding_eotf_by_space.rec2020` | array of string | yes |  |
-| `fields[].encoding_eotf_by_space.rec709` | array of string | yes |  |
 | `fields[].field` | string | yes |  |
 | `fields[].kind` | `scalar` \| `object` \| `model` | yes |  |
 | `fields[].model_shape` | string | no |  |
 | `fields[].panel` | string | yes |  |
+| `fields[].peak_luminance_eotfs` | array of string | no |  |
 | `fields[].properties` | array of object | no |  |
 | `fields[].properties[].name` | string | yes |  |
 | `fields[].properties[].options` | array of object | no |  |

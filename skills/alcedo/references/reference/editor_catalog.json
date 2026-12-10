@@ -410,20 +410,16 @@
           "name": "method",
           "options": [
             {
+              "label": "ALDRT",
+              "value": "aldrt"
+            },
+            {
               "label": "ACES 2.0",
               "value": "aces_2_0"
             },
             {
-              "label": "OpenDRT",
-              "value": "open_drt"
-            },
-            {
               "label": "Film Print",
               "value": "film_print"
-            },
-            {
-              "label": "ALDRT",
-              "value": "aldrt"
             }
           ],
           "type": "option"
@@ -506,144 +502,6 @@
             {
               "label": "P3-D65",
               "value": "p3_d65"
-            }
-          ],
-          "type": "option"
-        },
-        {
-          "name": "look_preset",
-          "options": [
-            {
-              "label": "Standard",
-              "value": "standard"
-            },
-            {
-              "label": "Arriba",
-              "value": "arriba"
-            },
-            {
-              "label": "Sylvan",
-              "value": "sylvan"
-            },
-            {
-              "label": "Colorful",
-              "value": "colorful"
-            },
-            {
-              "label": "Aery",
-              "value": "aery"
-            },
-            {
-              "label": "Dystopic",
-              "value": "dystopic"
-            },
-            {
-              "label": "Umbra",
-              "value": "umbra"
-            },
-            {
-              "label": "Custom",
-              "value": "custom"
-            }
-          ],
-          "type": "option"
-        },
-        {
-          "name": "tonescale_preset",
-          "options": [
-            {
-              "label": "Use Look Preset",
-              "value": "use_look_preset"
-            },
-            {
-              "label": "Low Contrast",
-              "value": "low_contrast"
-            },
-            {
-              "label": "Medium Contrast",
-              "value": "medium_contrast"
-            },
-            {
-              "label": "High Contrast",
-              "value": "high_contrast"
-            },
-            {
-              "label": "Arriba Tonescale",
-              "value": "arriba_tonescale"
-            },
-            {
-              "label": "Sylvan Tonescale",
-              "value": "sylvan_tonescale"
-            },
-            {
-              "label": "Colorful Tonescale",
-              "value": "colorful_tonescale"
-            },
-            {
-              "label": "Aery Tonescale",
-              "value": "aery_tonescale"
-            },
-            {
-              "label": "Dystopic Tonescale",
-              "value": "dystopic_tonescale"
-            },
-            {
-              "label": "Umbra Tonescale",
-              "value": "umbra_tonescale"
-            },
-            {
-              "label": "ACES 1.x",
-              "value": "aces_1_x"
-            },
-            {
-              "label": "ACES 2.0",
-              "value": "aces_2_0"
-            },
-            {
-              "label": "Marvelous Tonscape",
-              "value": "marvelous_tonscape"
-            },
-            {
-              "label": "Dagrinchi Tonegroan",
-              "value": "dagrinchi_tonegroan"
-            },
-            {
-              "label": "Custom",
-              "value": "custom"
-            }
-          ],
-          "type": "option"
-        },
-        {
-          "name": "creative_white",
-          "options": [
-            {
-              "label": "Use Look Preset",
-              "value": "use_look_preset"
-            },
-            {
-              "label": "D93",
-              "value": "d93"
-            },
-            {
-              "label": "D75",
-              "value": "d75"
-            },
-            {
-              "label": "D65",
-              "value": "d65"
-            },
-            {
-              "label": "D60",
-              "value": "d60"
-            },
-            {
-              "label": "D55",
-              "value": "d55"
-            },
-            {
-              "label": "D50",
-              "value": "d50"
             }
           ],
           "type": "option"
@@ -1096,7 +954,6 @@
         "auto_density": 0,
         "auto_strength": 0.5,
         "black": 1,
-        "creative_white": "use_look_preset",
         "cyan": 0,
         "encoding_eotf": "gamma_2_2",
         "encoding_space": "rec709",
@@ -1104,9 +961,8 @@
         "halation": 1,
         "light_spread": 1,
         "limiting_space": "rec709",
-        "look_preset": "standard",
         "magenta": 0,
-        "method": "open_drt",
+        "method": "aldrt",
         "negative": "kodak_5207",
         "peak_luminance": 100,
         "print_material": "kodak_endura_premier",
@@ -1118,7 +974,6 @@
         "scanner_red_nm": 650,
         "scanner_width_nm": 40,
         "scene_light": "as_shot",
-        "tonescale_preset": "use_look_preset",
         "yellow": 0
       }
     },
@@ -1157,7 +1012,7 @@
       "kind": "scalar",
       "panel": "display",
       "ui_decimals": 2,
-      "ui_default": 1.9,
+      "ui_default": 1.28,
       "ui_max": 3,
       "ui_min": 0.5,
       "ui_step": 0.01
@@ -1287,9 +1142,18 @@
           "name": "hue",
           "type": "number",
           "ui_decimals": 0,
-          "ui_max": 315,
+          "ui_max": 360,
           "ui_min": 0,
-          "ui_step": 45
+          "ui_step": 1
+        },
+        {
+          "name": "bands",
+          "type": "number_list",
+          "ui_count": 8,
+          "ui_decimals": 0,
+          "ui_max": 360,
+          "ui_min": 0,
+          "ui_step": 1
         },
         {
           "name": "hue_shift",
@@ -1329,6 +1193,16 @@
         }
       ],
       "ui_default": {
+        "bands": [
+          10,
+          40,
+          61,
+          95,
+          184,
+          246,
+          268,
+          290
+        ],
         "chroma": [
           0,
           0,
@@ -1339,7 +1213,7 @@
           0,
           0
         ],
-        "hue": 0,
+        "hue": 10,
         "hue_shift": [
           0,
           0,
@@ -1351,14 +1225,14 @@
           0
         ],
         "hue_smoothness": [
+          30,
+          21,
+          21,
+          34,
           45,
-          45,
-          45,
-          45,
-          45,
-          45,
-          45,
-          45
+          22,
+          22,
+          22
         ],
         "lightness": [
           0,
