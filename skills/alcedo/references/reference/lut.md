@@ -31,7 +31,7 @@ Lists the LUTs of the LUT library with the rules of the LUT browser. A 'query' m
 | `total` | integer | yes |  |
 <!-- END GENERATED: lut.list -->
 
-`lut.list` reads the LUT library of Alcedo Studio: the user's own `.cube` files and the LUTs of
+`lut.list` reads the LUT library of AltRaw: the user's own `.cube` files and the LUTs of
 the installed official packages (Settings > LUT Library). It needs no open project. The first
 call after the start of a session waits until the library has loaded its inventory.
 

@@ -1,6 +1,6 @@
 # alcedo-cli and the automation protocol
 
-`alcedo-cli` controls Alcedo Studio from a terminal, a script, or an AI agent. It talks to a
+`alcedo-cli` controls AltRaw from a terminal, a script, or an AI agent. It talks to a
 running `alcedo_main` process through a local socket. Each request is one JSON-RPC 2.0 command,
 for example `editor.set` or `export.run`.
 
@@ -8,7 +8,7 @@ You can use it in two ways:
 
 - **Headless:** `alcedo-cli session start --headless` starts `alcedo_main` without a window.
   Use it for batch work and scripts.
-- **GUI:** the normal Alcedo Studio window also serves a session named `gui`. An agent can edit
+- **GUI:** the normal AltRaw window also serves a session named `gui`. An agent can edit
   in the window while you watch. The agent takes control first, and you can stop it at any time.
   To let it continue, tell the agent; there is nothing to select in the window.
 

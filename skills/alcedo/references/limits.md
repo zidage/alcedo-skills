@@ -1,11 +1,11 @@
 # Known limits
 
-Behavior to know about in Alcedo Studio 0.3.3 (protocol version 1), and the open work.
+Behavior to know about in AltRaw 0.3.3 (protocol version 1), and the open work.
 
 ## Installation
 
 - **The 0.3.2 packages do not contain `alcedo-cli`.** The packages of 0.3.3 and later have it
-  beside the Alcedo Studio program. With 0.3.2, ask the user to update Alcedo Studio, or build
+  beside the AltRaw program. With 0.3.2, ask the user to update AltRaw, or build
   `alcedo-cli` from source (target `alcedo-cli`) and give `--host-binary` to `session start`
   (see [Installation](installation.md#where-the-programs-are)).
 - **`alcedo-cli` is not on `PATH`.** The installers do not change `PATH`. Call `alcedo-cli` by
@@ -50,7 +50,7 @@ Behavior to know about in Alcedo Studio 0.3.3 (protocol version 1), and the open
   it. The first render of a photo with AI Denoise takes longer (the model runs; on macOS a new
   photo size also prepares the model for the Neural Engine).
 - **AI Denoise devices.** Windows needs a Direct3D 12 GPU, macOS the Neural Engine of Apple
-  silicon. A device that is too slow gets `device_too_slow` until Alcedo Studio restarts.
+  silicon. A device that is too slow gets `device_too_slow` until AltRaw restarts.
 
 ## GUI session
 
@@ -59,7 +59,7 @@ Behavior to know about in Alcedo Studio 0.3.3 (protocol version 1), and the open
   `control.acquire` or retry on its own.
 - **`session stop` on the `gui` session closes the application.**
 - **No test runs random command sequences** against a session yet
-  ([#330](https://github.com/zidage/AlcedoStudio/issues/330)).
+  ([#330](https://github.com/zidage/AltRaw/issues/330)).
 
 ## Protocol
 

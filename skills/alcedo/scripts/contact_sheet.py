@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes contact sheets of Alcedo Studio photos for an agent that culls or compares them.
+"""Makes contact sheets of AltRaw photos for an agent that culls or compares them.
 
     python contact_sheet.py --out-dir <dir> [source] [options]
 
@@ -140,12 +140,13 @@ class AlcedoBatch:
 
 
 def windows_install_folders() -> list[Path]:
-    """Install folders of Alcedo Studio from the uninstall entries of the Windows installer."""
+    """Install folders of AltRaw from the uninstall entries of the Windows installer."""
     try:
         import winreg
     except ImportError:
         return []
     folders = []
+    # The registry key keeps the product name of the versions before 0.3.9.
     key_path = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Alcedo Studio"
     for root, view in ((winreg.HKEY_LOCAL_MACHINE, winreg.KEY_WOW64_32KEY),
                        (winreg.HKEY_LOCAL_MACHINE, winreg.KEY_WOW64_64KEY),
@@ -158,17 +159,20 @@ def windows_install_folders() -> list[Path]:
         folders.append(Path(str(uninstall).strip().strip('"')).parent)
     program_files = os.environ.get("ProgramFiles")
     if program_files:
+        folders.append(Path(program_files) / "AltRaw")
         folders.append(Path(program_files) / "Alcedo Studio")
     return folders
 
 
 def packaged_cli_candidates() -> list[Path]:
-    """The places where the Alcedo Studio packages install alcedo-cli."""
+    """The places where the AltRaw packages install alcedo-cli."""
     if sys.platform == "win32":
         return [folder / "bin" / "alcedo-cli.exe" for folder in windows_install_folders()]
     if sys.platform == "darwin":
-        bundles = [Path("/Applications/AlcedoStudio.app"),
-                   Path.home() / "Applications" / "AlcedoStudio.app"]
+        # AltRaw.app: the disk image of 0.3.9 or later. AlcedoStudio.app: an earlier installation.
+        bundles = [folder / name
+                   for folder in (Path("/Applications"), Path.home() / "Applications")
+                   for name in ("AltRaw.app", "AlcedoStudio.app")]
         return [bundle / "Contents" / "MacOS" / "alcedo-cli" for bundle in bundles]
     return []
 
@@ -183,7 +187,7 @@ def find_cli(explicit: Optional[str]) -> str:
     for candidate in packaged_cli_candidates():
         if candidate.is_file():
             return str(candidate)
-    raise CliError("alcedo-cli is not on the PATH or in the Alcedo Studio install folder; "
+    raise CliError("alcedo-cli is not on the PATH or in the AltRaw install folder; "
                    "give it with --cli <path>")
 
 
@@ -490,7 +494,7 @@ def parse_position(text: str) -> tuple[float, float]:
 
 
 def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Make contact sheets of Alcedo Studio photos.")
+    parser = argparse.ArgumentParser(description="Make contact sheets of AltRaw photos.")
     parser.add_argument("--out-dir", required=True, help="Folder of the sheets and the index.")
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--ids", help="Element ids, comma separated, in this order.")
@@ -516,7 +520,7 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     parser.add_argument("--format", choices=("jpg", "png"), default="jpg")
     parser.add_argument("--quality", type=int, default=88, help="JPEG quality (default 88).")
     parser.add_argument("--cli", help="The alcedo-cli program (default: on the PATH, then in "
-                                      "the Alcedo Studio install folder).")
+                                      "the AltRaw install folder).")
     parser.add_argument("--session", help="The session name (as alcedo-cli --session).")
     parser.add_argument("--session-dir", help="The session directory (as alcedo-cli).")
     args = parser.parse_args(argv)

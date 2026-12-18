@@ -1,6 +1,6 @@
 # Command reference
 
-Protocol version 1, Alcedo Studio 0.3.8. `alcedo-cli schema` prints the same list from a running
+Protocol version 1, AltRaw 0.3.9. `alcedo-cli schema` prints the same list from a running
 session.
 
 Each section has the description, the parameters, and the result. These parts are generated

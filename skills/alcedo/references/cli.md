@@ -159,7 +159,7 @@ alcedo-cli --version
 alcedo-cli version
 ```
 
-Prints the Alcedo Studio version of the program, for example `0.3.3`, and exits with 0. It needs
+Prints the AltRaw version of the program, for example `0.3.3`, and exits with 0. It needs
 no session. Programs older than 0.3.3 do not have this command and answer with exit code 4.
 
 ### watch

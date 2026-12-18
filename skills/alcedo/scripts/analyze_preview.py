@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measures an Alcedo Studio preview PNG for photo corrections.
+"""Measures an AltRaw preview PNG for photo corrections.
 
 Run it on the file that `render.preview` writes (`<stem>_current.png`). The preview is the
 display-referred image that the user sees, so the numbers describe what the photo looks like,

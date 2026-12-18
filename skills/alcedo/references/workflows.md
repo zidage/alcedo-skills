@@ -59,7 +59,7 @@ alcedo-cli call library.list '{"sort":"rating","descending":true,"limit":2}'
 ## Follow a disk folder (mounted folder)
 
 `library.mount` makes a collection that follows a disk directory: its subdirectories become
-collections, and its supported files become photos. Alcedo Studio never writes to the directory.
+collections, and its supported files become photos. AltRaw never writes to the directory.
 The command answers after the first scan; give a large directory a larger `timeout_ms`.
 
 ```bash
@@ -563,9 +563,9 @@ session 'trip' stopped
 
 `session stop` saves the project before the process exits.
 
-## Edit in the Alcedo Studio window
+## Edit in the AltRaw window
 
-The Alcedo Studio window serves the session `gui` (see
+The AltRaw window serves the session `gui` (see
 [The GUI session setting](installation.md#the-gui-session-setting)). The user and the agent take turns:
 
 1. The agent takes control. The window shows an **Agent** task:

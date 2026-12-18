@@ -27,7 +27,7 @@ No parameters other than `timeout_ms`.
 <!-- END GENERATED: curve.presets -->
 
 `curve.presets` lists the presets of the Tone Curve section, in the order of its preset menu. It
-needs no open project. Alcedo Studio 0.3.6 and later have this command.
+needs no open project. AltRaw 0.3.6 and later have this command.
 
 | Group | Presets (`id`) | Source |
 | --- | --- | --- |

@@ -37,7 +37,7 @@ Lists the films and print materials of the film print browser in browser order: 
 `film.list` lists the films and print materials of the Film Print display transform, in the order
 of the film print browser of the Display Transform panel: the negatives, the colour reversal
 films, and then the print materials. Each list is grouped by brand (Kodak, Fujifilm, Agfa) and
-then by family. It needs no open project. Alcedo Studio 0.3.4 and later have this command.
+then by family. It needs no open project. AltRaw 0.3.4 and later have this command.
 
 Each item of `films` has these fields:
 
