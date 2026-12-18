@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Sets the version of the alcedo plugin to an Alcedo Studio version.
+"""Sets the version of the alcedo plugin to an AltRaw version.
 
     python scripts/set_version.py <x.y.z>
 
 Writes the version of `.claude-plugin/plugin.json` and of its entry in
-`.claude-plugin/marketplace.json`. Use the Alcedo Studio version of the release.
+`.claude-plugin/marketplace.json`. Use the AltRaw version of the release.
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ def write_json(path: Path, data: dict) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("version", help="The Alcedo Studio version, for example 0.3.2.")
+    parser.add_argument("version", help="The AltRaw version, for example 0.3.2.")
     arguments = parser.parse_args()
     if not VERSION.match(arguments.version):
         raise SystemExit(f"the version must be x.y.z, not '{arguments.version}'")

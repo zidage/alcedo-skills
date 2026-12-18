@@ -1,6 +1,6 @@
 # Preset commands
 
-A preset is a `.alcpreset` file in the preset folder of Alcedo Studio (Settings > LUTs and Color
+A preset is a `.alcpreset` file in the preset folder of AltRaw (Settings > LUTs and Color
 Management > Presets). It holds adjustments, like the package of `adjustments.copy`, and has no
 crop, rotation, or lens correction. The preset browser of the Versions panel and the
 `Apply Preset...` dialog of the library show the same presets.

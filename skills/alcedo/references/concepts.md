@@ -12,7 +12,7 @@ A session has a name. The CLI uses the name to find the socket. Names are 1 to 6
 | Host | Name | Started by |
 | --- | --- | --- |
 | Headless | `default`, or the name of `--session` | `alcedo-cli session start --headless` |
-| GUI | `gui`, or `gui-<pid>` when another live process already uses `gui` | The Alcedo Studio window, at start |
+| GUI | `gui`, or `gui-<pid>` when another live process already uses `gui` | The AltRaw window, at start |
 
 ## Session directory and session files
 
@@ -54,7 +54,7 @@ The CLI selects the session in this order:
 
 | | Headless host | GUI host |
 | --- | --- | --- |
-| Window | None | The Alcedo Studio window |
+| Window | None | The AltRaw window |
 | Project | Opened or created at start (`--project` or `--create`) | The project that the window has open; can be none |
 | Agent control | Always held; `control.*` reports `held: true` | Needed for state-changing commands |
 | Library selection | None (`library.selection.*` gives `-32001`) | The selection of the library view |
@@ -168,7 +168,7 @@ units. `editor.catalog` gives the range, step, and reset value of each field; se
 [Editor fields](reference/editor_fields.md). A value outside the range is rejected with
 `-32602`, not clamped.
 
-A photo that has no edits starts with the default look of Alcedo Studio, not with the reset
+A photo that has no edits starts with the default look of AltRaw, not with the reset
 values of the catalog: exposure +1.5 and saturation 15. Read the current values with
 `editor.get` before you change them. `editor.set` writes an absolute value; it does not add to
 the current value.

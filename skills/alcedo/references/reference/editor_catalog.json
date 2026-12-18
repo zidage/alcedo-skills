@@ -107,7 +107,77 @@
       "ui_step": 1
     },
     {
+      "field": "clarity_scale",
+      "kind": "scalar",
+      "panel": "post",
+      "ui_decimals": 0,
+      "ui_default": 50,
+      "ui_max": 100,
+      "ui_min": 0,
+      "ui_step": 1
+    },
+    {
+      "field": "clarity_midtone_emphasis",
+      "kind": "scalar",
+      "panel": "post",
+      "ui_decimals": 0,
+      "ui_default": 100,
+      "ui_max": 100,
+      "ui_min": 0,
+      "ui_step": 1
+    },
+    {
+      "field": "clarity_edge_protection",
+      "kind": "scalar",
+      "panel": "post",
+      "ui_decimals": 0,
+      "ui_default": 60,
+      "ui_max": 100,
+      "ui_min": 0,
+      "ui_step": 1
+    },
+    {
       "field": "sharpen",
+      "kind": "scalar",
+      "panel": "post",
+      "ui_decimals": 0,
+      "ui_default": 0,
+      "ui_max": 100,
+      "ui_min": 0,
+      "ui_step": 1
+    },
+    {
+      "field": "sharpen_radius",
+      "kind": "scalar",
+      "panel": "post",
+      "ui_decimals": 1,
+      "ui_default": 3,
+      "ui_max": 64,
+      "ui_min": 0.1,
+      "ui_step": 0.1
+    },
+    {
+      "field": "sharpen_threshold",
+      "kind": "scalar",
+      "panel": "post",
+      "ui_decimals": 2,
+      "ui_default": 0,
+      "ui_max": 1,
+      "ui_min": 0,
+      "ui_step": 0.01
+    },
+    {
+      "field": "sharpen_detail",
+      "kind": "scalar",
+      "panel": "post",
+      "ui_decimals": 0,
+      "ui_default": 50,
+      "ui_max": 100,
+      "ui_min": 0,
+      "ui_step": 1
+    },
+    {
+      "field": "sharpen_edge_masking",
       "kind": "scalar",
       "panel": "post",
       "ui_decimals": 0,
@@ -1420,6 +1490,96 @@
       "model_shape": "{\"cube_path\": string} or a tagged {\"reference\": object}, and optional \"name\", \"strength\" (0 to 1), \"input_encoding\", and \"output_encoding\" (color encoding ids). {} is no LUT",
       "panel": "lut",
       "ui_default": {}
+    },
+    {
+      "field": "grade_clarity",
+      "kind": "scalar",
+      "panel": "detail",
+      "ui_decimals": 0,
+      "ui_default": 0,
+      "ui_max": 100,
+      "ui_min": -100,
+      "ui_step": 1
+    },
+    {
+      "field": "grade_clarity_scale",
+      "kind": "scalar",
+      "panel": "detail",
+      "ui_decimals": 0,
+      "ui_default": 50,
+      "ui_max": 100,
+      "ui_min": 0,
+      "ui_step": 1
+    },
+    {
+      "field": "grade_clarity_midtone_emphasis",
+      "kind": "scalar",
+      "panel": "detail",
+      "ui_decimals": 0,
+      "ui_default": 100,
+      "ui_max": 100,
+      "ui_min": 0,
+      "ui_step": 1
+    },
+    {
+      "field": "grade_clarity_edge_protection",
+      "kind": "scalar",
+      "panel": "detail",
+      "ui_decimals": 0,
+      "ui_default": 60,
+      "ui_max": 100,
+      "ui_min": 0,
+      "ui_step": 1
+    },
+    {
+      "field": "grade_sharpen",
+      "kind": "scalar",
+      "panel": "detail",
+      "ui_decimals": 0,
+      "ui_default": 0,
+      "ui_max": 100,
+      "ui_min": -100,
+      "ui_step": 1
+    },
+    {
+      "field": "grade_sharpen_radius",
+      "kind": "scalar",
+      "panel": "detail",
+      "ui_decimals": 1,
+      "ui_default": 3,
+      "ui_max": 64,
+      "ui_min": 0.1,
+      "ui_step": 0.1
+    },
+    {
+      "field": "grade_sharpen_threshold",
+      "kind": "scalar",
+      "panel": "detail",
+      "ui_decimals": 2,
+      "ui_default": 0,
+      "ui_max": 1,
+      "ui_min": 0,
+      "ui_step": 0.01
+    },
+    {
+      "field": "grade_sharpen_detail",
+      "kind": "scalar",
+      "panel": "detail",
+      "ui_decimals": 0,
+      "ui_default": 50,
+      "ui_max": 100,
+      "ui_min": 0,
+      "ui_step": 1
+    },
+    {
+      "field": "grade_sharpen_edge_masking",
+      "kind": "scalar",
+      "panel": "detail",
+      "ui_decimals": 0,
+      "ui_default": 0,
+      "ui_max": 100,
+      "ui_min": 0,
+      "ui_step": 1
     }
   ]
 }

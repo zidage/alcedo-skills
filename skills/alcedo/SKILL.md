@@ -1,11 +1,11 @@
 ---
 name: alcedo
-description: Edit, rate, search, and export RAW photos in Alcedo Studio through alcedo-cli. Use when the user asks to retouch, fix, adjust, grade, straighten, crop, rate, find, or export photos in Alcedo Studio or an .alcd project, to work in their open Alcedo Studio window, or to batch-process a folder of RAW files with Alcedo.
+description: Edit, rate, search, and export RAW photos in AltRaw (the RAW editor that was named Alcedo Studio before 0.3.9) through alcedo-cli. Use when the user asks to retouch, fix, adjust, grade, straighten, crop, rate, find, or export photos in AltRaw, Alcedo Studio, or an .alcd project, to work in their open AltRaw window, or to batch-process a folder of RAW files with AltRaw.
 ---
 
-# Alcedo Studio with alcedo-cli
+# AltRaw with alcedo-cli
 
-`alcedo-cli` sends JSON-RPC commands to Alcedo Studio. You look at the photos yourself: render a
+`alcedo-cli` sends JSON-RPC commands to AltRaw. You look at the photos yourself: render a
 preview, open the PNG, judge it, and change the editor values until it looks right.
 
 The full documentation is in `references/`. Read the page before you use a command group for
@@ -26,20 +26,22 @@ the first time:
 
 ## Before you start
 
-1. Find the program yourself: `alcedo-cli` is in the folder of the Alcedo Studio program, not on
+1. Find the program yourself: `alcedo-cli` is in the folder of the AltRaw program, not on
    the PATH: `<install folder>\bin\alcedo-cli.exe` on Windows (default install folder
-   `C:\Program Files\Alcedo Studio`; read the folder that the user chose from the registry),
-   `AlcedoStudio.app/Contents/MacOS/alcedo-cli` on macOS. Call it by its full path. Follow
+   `C:\Program Files\AltRaw`, or `C:\Program Files\Alcedo Studio` for an installation that
+   started before 0.3.9; read the folder that the user chose from the registry),
+   `AltRaw.app/Contents/MacOS/alcedo-cli` or `AlcedoStudio.app/Contents/MacOS/alcedo-cli` on
+   macOS. Call it by its full path. Follow
    `references/installation.md` (Find alcedo-cli) step by step; ask the user only when every step
    fails.
-2. Run `alcedo-cli --version`. This skill is for Alcedo Studio 0.3.3 or later. When the program
-   is older, tell the user to update Alcedo Studio (the update check in Settings).
-3. Run `alcedo-cli session list`. A live session named `gui` is the user's open Alcedo Studio
+2. Run `alcedo-cli --version`. This skill is for AltRaw 0.3.3 or later. When the program
+   is older, tell the user to update AltRaw (the update check in Settings).
+3. Run `alcedo-cli session list`. A live session named `gui` is the user's open AltRaw
    window.
 4. Choose the session:
    - The user talks about their open window, the selected photo, or "in Alcedo": use `--session
-     gui` and take agent control (below). When no `gui` session is live, open Alcedo Studio
-     yourself and wait for its session (`references/installation.md`, Open Alcedo Studio).
+     gui` and take agent control (below). When no `gui` session is live, open AltRaw
+     yourself and wait for its session (`references/installation.md`, Open AltRaw).
    - Batch work on a folder or a project file without the window: start a headless session with
      `alcedo-cli --session <name> session start --headless --project <file.alcd>` (or
      `--create <folder>,<name>`). Without `--session` the session is named `default`.
@@ -221,7 +223,7 @@ Select a film print with `{"method":"film_print","negative":"<id>","print_materi
 from the `editor_value` of `film.list`. The write turns on `film_grain` at 100 when it is 0.
 Change the grain, the `film_format`, and `halation` after you look at the preview. Do not apply
 a LUT of the same stock on top of Film Print: the film is simulated twice. `film.list` needs
-Alcedo Studio 0.3.4 or later.
+AltRaw 0.3.4 or later.
 
 ## Tone curve presets
 
@@ -278,7 +280,7 @@ python "${CLAUDE_SKILL_DIR}/scripts/contact_sheet.py" --session <name> --out-dir
 ```
 
 It needs Python 3.9+ with Pillow. Give the full path of `alcedo-cli` that you found with
-`--cli <path>`; without it, the script looks on the PATH and then in the Alcedo Studio install
+`--cli <path>`; without it, the script looks on the PATH and then in the AltRaw install
 folder. It sends all commands through one `alcedo-cli batch` process, so 600 photos are one
 call. Write the sheets to a temporary folder, not next to the user's photos.
 

@@ -3,7 +3,7 @@
 AI Denoise runs a neural network on the RAW mosaic of a photo in place of the demosaic. It
 removes the sensor noise of the full-size render: the editor, `render.preview`, and the export.
 Library thumbnails and contact sheets render from a reduced mosaic and show the photo without
-it. Alcedo Studio 0.3.7 and later have these commands.
+it. AltRaw 0.3.7 and later have these commands.
 
 Read the AI Denoise section of `SKILL.md` before you turn it on: the agent uses it when the user
 asks for noise reduction, and by itself only for a high ISO photo whose noise is clearly visible.
@@ -51,7 +51,7 @@ The `kind` of an AI Denoise error:
 | Kind | Meaning |
 | --- | --- |
 | `model_not_installed` | The model folder holds no AI Denoise model. |
-| `device_too_slow` | The projected model time of the photo is above the slow-device limit (0.05 s for each megapixel). The device stays marked as slow until Alcedo Studio restarts. |
+| `device_too_slow` | The projected model time of the photo is above the slow-device limit (0.05 s for each megapixel). The device stays marked as slow until AltRaw restarts. |
 | `sensor_not_supported` | The photo is an X-Trans or monochrome RAW file, or a raster image. |
 | `run_failed` | The runtime reported an error, for example of the GPU or of its memory. |
 

@@ -5,7 +5,7 @@ the numbers that the editor panels show. A value outside the range, an unknown p
 unknown option is rejected with `-32602`; it is not clamped.
 
 The **reset value** is the value of the panel reset. A photo without edits starts with the
-default look of Alcedo Studio instead: exposure +1.5, saturation 15, and the other fields at
+default look of AltRaw instead: exposure +1.5, saturation 15, and the other fields at
 their reset values. Read the values with `editor.get` before you change them.
 
 ## Notes on the fields
@@ -55,11 +55,26 @@ their reset values. Read the values with `editor.get` before you change them.
   `aldrt_coupling`, `aldrt_hue_flow`, `aldrt_gamut_hue_flow`): the 7 values of ALDRT, each its
   own scalar field and its own history row. ALDRT reads them with method `aldrt` and with the
   Negative Scan form of Film Print. A value outside the range answers `-32602`.
+- **Clarity and Sharpen** (0.3.9): the fields without a prefix (`clarity`, `clarity_scale`,
+  `clarity_midtone_emphasis`, `clarity_edge_protection`, `sharpen`, `sharpen_radius`,
+  `sharpen_threshold`, `sharpen_detail`, `sharpen_edge_masking`) change the whole image, in the
+  DRT/Post finish. The `grade_` fields (`grade_clarity`, `grade_sharpen`, and the same
+  properties) change the selected Color Grade, so a Mask of that Color Grade limits them; the
+  editor shows both sets on the Detail page.
+  - Clarity raises the contrast of light and shadow at medium and large scales and leaves fine
+    texture almost as it is. A negative amount softens. `clarity_scale` sets the size of the
+    structures, `clarity_midtone_emphasis` keeps the change in the midtones, and
+    `clarity_edge_protection` limits the change at strong edges.
+  - `sharpen` is 0 to 100. `grade_sharpen` is -100 to 100: a negative amount softens the area of
+    the Color Grade. `sharpen_radius` is in pixels, `sharpen_threshold` keeps small differences
+    (noise) as they are, `sharpen_detail` moves the weight between fine and coarse detail, and
+    `sharpen_edge_masking` keeps the change to edges.
+  - A photo with Clarity or Sharpen from 0.3.8 or earlier can look different in 0.3.9.
 - **HLS** (`hls`): eight hue bands. `bands` gives the center hue of each band in degrees, and
   `hue_shift`, `lightness`, `chroma`, and `hue_smoothness` (the width of the band) each have
   one value for each band, in the order of `bands`. A new HLS has the named bands 10, 40, 61,
   95, 184, 246, 268, 290 (Red, Orange, Yellow, Green, Aqua, Blue, Purple, Magenta) with the
-  widths 30, 21, 21, 34, 45, 22, 22, 22. A photo whose HLS was changed before Alcedo Studio
+  widths 30, 21, 21, 34, 45, 22, 22, 22. A photo whose HLS was changed before AltRaw
   0.3.8 keeps the uniform bands 0, 45, 90, 135, 180, 225, 270, 315. `bands` must be one of
   these two lists, and `hue`, the band that the panel shows, must be one of the values of
   `bands`; another value answers `-32602`. Read `hls` with `editor.get` first, then change the
@@ -141,7 +156,14 @@ These tables are generated from [editor_catalog.json](editor_catalog.json) (`edi
 | `vibrance` |  | look | -100 to 100 | 1 | 0 | 0 |
 | `diffusion` |  | post | 0 to 100 | 1 | 0 | 0 |
 | `clarity` |  | post | -100 to 100 | 1 | 0 | 0 |
+| `clarity_scale` |  | post | 0 to 100 | 1 | 0 | 50 |
+| `clarity_midtone_emphasis` |  | post | 0 to 100 | 1 | 0 | 100 |
+| `clarity_edge_protection` |  | post | 0 to 100 | 1 | 0 | 60 |
 | `sharpen` |  | post | 0 to 100 | 1 | 0 | 0 |
+| `sharpen_radius` |  | post | 0.1 to 64 | 0.1 | 1 | 3 |
+| `sharpen_threshold` |  | post | 0 to 1 | 0.01 | 2 | 0 |
+| `sharpen_detail` |  | post | 0 to 100 | 1 | 0 | 50 |
+| `sharpen_edge_masking` |  | post | 0 to 100 | 1 | 0 | 0 |
 | `film_grain` |  | post | 0 to 200 | 1 | 0 | 0 |
 | `halation` |  | post | 0 to 100 | 1 | 0 | 0 |
 | `aldrt_contrast` |  | display | 0.8 to 1.8 | 0.01 | 2 | 1.2 |
@@ -151,6 +173,15 @@ These tables are generated from [editor_catalog.json](editor_catalog.json) (`edi
 | `aldrt_coupling` |  | display | 0.8 to 1 | 0.01 | 2 | 1 |
 | `aldrt_hue_flow` |  | display | 0 to 2 | 0.01 | 2 | 0.8 |
 | `aldrt_gamut_hue_flow` |  | display | 0 to 2 | 0.01 | 2 | 0.7 |
+| `grade_clarity` |  | detail | -100 to 100 | 1 | 0 | 0 |
+| `grade_clarity_scale` |  | detail | 0 to 100 | 1 | 0 | 50 |
+| `grade_clarity_midtone_emphasis` |  | detail | 0 to 100 | 1 | 0 | 100 |
+| `grade_clarity_edge_protection` |  | detail | 0 to 100 | 1 | 0 | 60 |
+| `grade_sharpen` |  | detail | -100 to 100 | 1 | 0 | 0 |
+| `grade_sharpen_radius` |  | detail | 0.1 to 64 | 0.1 | 1 | 3 |
+| `grade_sharpen_threshold` |  | detail | 0 to 1 | 0.01 | 2 | 0 |
+| `grade_sharpen_detail` |  | detail | 0 to 100 | 1 | 0 | 50 |
+| `grade_sharpen_edge_masking` |  | detail | 0 to 100 | 1 | 0 | 0 |
 
 ### Object fields
 

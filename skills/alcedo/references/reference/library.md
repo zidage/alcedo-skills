@@ -933,7 +933,7 @@ Returns the mounted folders of the open project: the mount id, the folder id of 
 <!-- END GENERATED: library.mounts -->
 
 A mounted folder is a collection that follows a disk directory. Its tree and its photos come
-from the directory; Alcedo Studio never writes to the directory. `state` is the result of the
+from the directory; AltRaw never writes to the directory. `state` is the result of the
 last scan of this session: `offline` when the directory cannot be reached (for example, an
 unplugged drive). A photo whose file the last scan did not find counts in `missing_count`; it
 keeps its edits.
@@ -971,7 +971,7 @@ alcedo-cli --json call library.mounts '{"with_ids":true}'
 <!-- BEGIN GENERATED: library.mount -->
 Changes state: yes. In a GUI session it needs agent control (`control.acquire`).
 
-Mounts the disk directory 'path' as a new collection in the library root, then waits for the first scan, which imports the supported files of the directory and its subdirectories by reference. Alcedo Studio never writes to the directory. Returns the mount id, the folder id of the new collection, and the scan counts. With 'wait' false it answers after the mount is stored, with the task id of the first scan ('task_id') for tasks.wait and tasks.cancel instead of the counts. A large directory needs a larger 'timeout_ms'; after a timeout the scan continues and library.mounts shows its result. A refused mount answers -32002 (rejected) with data.error 'nested_mount' or 'directory_unreachable'.
+Mounts the disk directory 'path' as a new collection in the library root, then waits for the first scan, which imports the supported files of the directory and its subdirectories by reference. AltRaw never writes to the directory. Returns the mount id, the folder id of the new collection, and the scan counts. With 'wait' false it answers after the mount is stored, with the task id of the first scan ('task_id') for tasks.wait and tasks.cancel instead of the counts. A large directory needs a larger 'timeout_ms'; after a timeout the scan continues and library.mounts shows its result. A refused mount answers -32002 (rejected) with data.error 'nested_mount' or 'directory_unreachable'.
 
 **Parameters**
 
@@ -1235,7 +1235,7 @@ the file. A directory that the last scan did not see gets its collection.
 - `-32002` with `data.error`:
   - `photo_is_not_missing`: the photo is not a missing mounted photo.
   - `file_outside_mount`: the file is not below the root directory of the mount.
-  - `file_is_not_listed`: a scan skips the file: a type that Alcedo Studio does not import, a
+  - `file_is_not_listed`: a scan skips the file: a type that AltRaw does not import, a
     name or a directory that starts with a period, or a link on the way.
   - `file_has_photo`: another photo of the mount has the file.
   - `file_unreadable`: the file does not exist or cannot be read.

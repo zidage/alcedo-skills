@@ -1,11 +1,11 @@
 # alcedo-skills
 
-Agent skills for [Alcedo Studio](https://github.com/zidage/AlcedoStudio), the RAW photo editor.
+Agent skills for [AltRaw](https://github.com/zidage/AltRaw), the RAW photo editor.
 
 The skill `alcedo` lets an AI agent (for example Claude Code) edit, rate, search, and export
 photos through `alcedo-cli`. The agent renders a preview of each photo, looks at it, and changes
 the editor values until the photo looks right. It can work headless on a project or a folder,
-or in your open Alcedo Studio window, where you can stop it at any time. To let it continue,
+or in your open AltRaw window, where you can stop it at any time. To let it continue,
 tell the agent; there is nothing to select in the window.
 
 What it does by default:
@@ -23,9 +23,10 @@ What it does by default:
 
 ## Requirements
 
-- Alcedo Studio 0.3.3 or later. Its Windows installer and macOS app contain `alcedo-cli` beside
-  the Alcedo Studio program: `<install folder>\bin\alcedo-cli.exe` on Windows and
-  `AlcedoStudio.app/Contents/MacOS/alcedo-cli` on macOS. The installers do not change `PATH`; the
+- AltRaw 0.3.3 or later. Its Windows installer and macOS app contain `alcedo-cli` beside
+  the AltRaw program: `<install folder>\bin\alcedo-cli.exe` on Windows and
+  `AltRaw.app/Contents/MacOS/alcedo-cli` on macOS (`AlcedoStudio.app` for an installation that
+  started before 0.3.9). The installers do not change `PATH`; the
   agent finds the program itself (also in an install folder that you chose) and calls it by its
   full path. An installed 0.3.2 gets `alcedo-cli` with the in-app update to 0.3.3
   (the update check in Settings).
@@ -83,7 +84,7 @@ When a user asks you to install this skill:
    commands above), `~/.agents/skills/alcedo` for Codex. Copy the whole folder: `SKILL.md`,
    `references/`, and `scripts/`.
 2. Find `alcedo-cli` as `skills/alcedo/references/installation.md` (Find alcedo-cli) says, and
-   run `alcedo-cli --version`. It must print 0.3.3 or later. If Alcedo Studio is missing or
+   run `alcedo-cli --version`. It must print 0.3.3 or later. If AltRaw is missing or
    older, tell the user to install or update it.
 3. Tell the user that the skill is ready, and that they can ask for edits in plain words, for
    example "fix the exposure of the selected photos in Alcedo".
@@ -92,7 +93,7 @@ When a user asks you to install this skill:
 
 Ask the agent: "Use the alcedo skill to check that alcedo-cli works." It finds `alcedo-cli`,
 prints its version, runs `alcedo-cli session list`, and reports the sessions it finds. With the
-Alcedo Studio window open, a session named `gui` is listed.
+AltRaw window open, a session named `gui` is listed.
 
 ## Contents
 
@@ -106,34 +107,34 @@ Alcedo Studio window open, a session named `gui` is listed.
 
 ## The alcedo-cli documentation
 
-`skills/alcedo/references/` is the only copy of the alcedo-cli documentation. Alcedo Studio
+`skills/alcedo/references/` is the only copy of the alcedo-cli documentation. AltRaw
 links this repository from its README and does not pin a commit of it. To check the reference
-against an Alcedo Studio build, give the build a local checkout of this repository:
+against an AltRaw build, give the build a local checkout of this repository:
 
-- Configure Alcedo Studio with `-DALCEDO_SKILLS_DIR=<this checkout>`. Then
+- Configure AltRaw with `-DALCEDO_SKILLS_DIR=<this checkout>`. Then
   `AutomationReferenceDocsTest` compares `references/reference/commands.json` and
   `editor_catalog.json` with the command schemas of the build.
-- `scripts/automation/generate_cli_reference.py --skills-dir <this checkout>` of Alcedo Studio
+- `scripts/automation/generate_cli_reference.py --skills-dir <this checkout>` of AltRaw
   writes the generated parts of the pages in `references/reference/`.
 
 A change to the automation commands therefore has two pull requests: one in this repository
-(the documentation), and one in Alcedo Studio (the code). Links to other files of Alcedo Studio
+(the documentation), and one in AltRaw (the code). Links to other files of AltRaw
 are full GitHub links, because the skill does not contain those files.
 
 ## Versions
 
-The plugin version is the Alcedo Studio version that the skill was checked with. At each Alcedo
+The plugin version is the AltRaw version that the skill was checked with. At each Alcedo
 Studio release, check the reference against the release build (see above), then:
 
 ```bash
 python scripts/set_version.py <x.y.z>
-git commit -am "Set the version to Alcedo Studio <x.y.z>"
+git commit -am "Set the version to AltRaw <x.y.z>"
 git tag v<x.y.z>
 git push --follow-tags
 ```
 
 The `main` branch can describe commands that are newer than the last release. They are in the
-next release, and `alcedo-cli` built from the `main` branch of Alcedo Studio has them.
+next release, and `alcedo-cli` built from the `main` branch of AltRaw has them.
 
 ## License
 

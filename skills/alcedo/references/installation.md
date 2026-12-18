@@ -1,24 +1,31 @@
 # Installation
 
-`alcedo-cli` is a small program in the same folder as the Alcedo Studio program. It needs no
+`alcedo-cli` is a small program in the same folder as the AltRaw program. It needs no
 installation of its own, and the installers do not add it to `PATH`. Call it by its full path.
 
 ## Where the programs are
 
-| Build | `alcedo-cli` | Alcedo Studio program (`alcedo_main`) |
+| Build | `alcedo-cli` | AltRaw program (`alcedo_main`) |
 | --- | --- | --- |
 | Windows installer | `<install folder>\bin\alcedo-cli.exe` | `<install folder>\bin\alcedo_main.exe` |
-| macOS disk image | `AlcedoStudio.app/Contents/MacOS/alcedo-cli` | `AlcedoStudio.app/Contents/MacOS/AlcedoStudio` |
-| Windows build from source | `build/<preset>/alcedo_studio/src/alcedo-cli.exe` | `build/<preset>/alcedo_studio/src/alcedo_main.exe` |
-| macOS build from source | `build/<preset>/alcedo_studio/src/alcedo-cli` | `build/<preset>/alcedo_studio/src/alcedo_main` |
+| macOS disk image | `<app>/Contents/MacOS/alcedo-cli` | `<app>/Contents/MacOS/AlcedoStudio` |
+| Windows build from source | `build/<preset>/altraw/src/alcedo-cli.exe` | `build/<preset>/altraw/src/alcedo_main.exe` |
+| macOS build from source | `build/<preset>/altraw/src/alcedo-cli` | `build/<preset>/altraw/src/alcedo_main` |
 
-- The default Windows install folder is `C:\Program Files\Alcedo Studio`, but the user can choose
-  another folder in the installer. The usual macOS app is `/Applications/AlcedoStudio.app`.
-- The packages of Alcedo Studio 0.3.3 and later contain `alcedo-cli`. The packages of 0.3.2 and
-  earlier do not; with those versions, ask the user to update Alcedo Studio (the update check in
+- The product was named Alcedo Studio before 0.3.9. Some names of that time stay: the program
+  files (`alcedo-cli`, `alcedo_main`, `AlcedoStudio` in the macOS app), the Windows registry key
+  `Alcedo Studio`, and the folder or the app of an installation that started before 0.3.9.
+- The default Windows install folder is `C:\Program Files\AltRaw`, but the user can choose
+  another folder in the installer. An installation that started before 0.3.9 stays in its folder,
+  by default `C:\Program Files\Alcedo Studio`, also after an update.
+- `<app>` on macOS is `AltRaw.app` (from the disk image of 0.3.9 or later) or `AlcedoStudio.app`
+  (an installation that started before 0.3.9; the in-app update keeps this name). The usual
+  place is `/Applications`.
+- The packages of AltRaw 0.3.3 and later contain `alcedo-cli`. The packages of 0.3.2 and
+  earlier do not; with those versions, ask the user to update AltRaw (the update check in
   Settings), or build `alcedo-cli` from source (target `alcedo-cli`).
 - `<preset>` is the build folder of the CMake preset, for example `release` or `macos-debug`.
-  See [Build from source](https://github.com/zidage/AlcedoStudio/blob/main/docs/build_from_source.md).
+  See [Build from source](https://github.com/zidage/AltRaw/blob/main/docs/build_from_source.md).
 
 ## Find alcedo-cli
 
@@ -38,7 +45,8 @@ before you tried all of them.
    ```
 
    `DisplayVersion` of the same entry is the installed version.
-3. macOS: look in `/Applications/AlcedoStudio.app` and `~/Applications/AlcedoStudio.app`, then
+3. macOS: look in `/Applications/AltRaw.app`, `/Applications/AlcedoStudio.app`,
+   `~/Applications/AltRaw.app`, and `~/Applications/AlcedoStudio.app`, then
    ask Spotlight for the app:
 
    ```bash
@@ -46,7 +54,7 @@ before you tried all of them.
    ```
 
    `alcedo-cli` is `Contents/MacOS/alcedo-cli` in the app that it finds.
-4. When Alcedo Studio is open, `alcedo-cli` is in the folder of the running program:
+4. When AltRaw is open, `alcedo-cli` is in the folder of the running program:
 
    ```powershell
    Split-Path (Get-Process alcedo_main).Path
@@ -56,31 +64,31 @@ before you tried all of them.
    dirname "$(ps -o comm= -p "$(pgrep -x AlcedoStudio)")"
    ```
 
-5. If you cannot find it, ask the user where Alcedo Studio is installed. If Alcedo Studio is not
-   installed, tell the user to install Alcedo Studio 0.3.3 or later from
-   https://github.com/zidage/AlcedoStudio/releases.
+5. If you cannot find it, ask the user where AltRaw is installed. If AltRaw is not
+   installed, tell the user to install AltRaw 0.3.3 or later from
+   https://github.com/zidage/AltRaw/releases.
 
-Then run `alcedo-cli --version`. It prints the Alcedo Studio version, for example `0.3.3`. A
+Then run `alcedo-cli --version`. It prints the AltRaw version, for example `0.3.3`. A
 program that answers `unknown command '--version'` is older than 0.3.3; parts of these pages do
-not apply to it, so ask the user to update Alcedo Studio.
+not apply to it, so ask the user to update AltRaw.
 
 The examples in these pages call `alcedo-cli` by name. Use its full path in its place, for
-example `"C:\Program Files\Alcedo Studio\bin\alcedo-cli.exe" session list` or
-`/Applications/AlcedoStudio.app/Contents/MacOS/alcedo-cli session list`.
+example `"C:\Program Files\AltRaw\bin\alcedo-cli.exe" session list` or
+`/Applications/AltRaw.app/Contents/MacOS/alcedo-cli session list`.
 
 ## How session start finds the program
 
-`session start` uses `--host-binary <path>`. Without it, `session start` uses the Alcedo Studio
+`session start` uses `--host-binary <path>`. Without it, `session start` uses the AltRaw
 program in the folder of `alcedo-cli`: `alcedo_main.exe` on Windows, `AlcedoStudio` in the macOS
 app, and `alcedo_main` in a macOS build from source.
 
 Give `--host-binary` only when `alcedo-cli` and the program are in different folders.
 
-A GUI session needs no `session start`: the Alcedo Studio window starts its own session.
+A GUI session needs no `session start`: the AltRaw window starts its own session.
 
-## Open Alcedo Studio
+## Open AltRaw
 
-When the user wants you to work in the Alcedo Studio window and `session list` shows no live
+When the user wants you to work in the AltRaw window and `session list` shows no live
 `gui` session, start the application yourself. It is the program beside `alcedo-cli`:
 
 ```powershell
@@ -88,7 +96,7 @@ Start-Process "<install folder>\bin\alcedo_main.exe"
 ```
 
 ```bash
-open "/Applications/AlcedoStudio.app"
+open "/Applications/AltRaw.app"   # or AlcedoStudio.app
 ```
 
 Then run `alcedo-cli session list` every 2 seconds, for at most 60 seconds, until the `gui`
@@ -109,7 +117,7 @@ alcedo-cli help
 alcedo-cli session list
 ```
 
-`session list` prints `no session files in '<dir>'` when no session runs. When Alcedo Studio is
+`session list` prints `no session files in '<dir>'` when no session runs. When AltRaw is
 open, it prints the `gui` session:
 
 ```text
@@ -118,9 +126,9 @@ gui	live	gui	pid 36984	D:/Photos/trip.alcd
 
 ## The GUI session setting
 
-The Alcedo Studio window starts the session `gui` when the setting `automation/serverEnabled` is
+The AltRaw window starts the session `gui` when the setting `automation/serverEnabled` is
 true. This is the default. The socket accepts connections only from the same OS user. To turn
-the server off, set `automation/serverEnabled` to `false` in the Alcedo Studio settings and
+the server off, set `automation/serverEnabled` to `false` in the AltRaw settings and
 restart the application. The settings page has no switch for it yet. The settings are in the
 registry key `HKEY_CURRENT_USER\Software\Alcedo\Alcedo` on Windows and in
 `~/Library/Preferences/app.alcedo.Alcedo.plist` on macOS.

@@ -3,12 +3,12 @@
   "owner": {
     "name": "Yurun Zi"
   },
-  "description": "Agent skills for the Alcedo Studio RAW photo editor.",
+  "description": "Agent skills for the AltRaw RAW photo editor.",
   "plugins": [
     {
       "name": "alcedo",
       "source": "./",
-      "description": "Edit, rate, search, and export photos in Alcedo Studio with alcedo-cli.",
+      "description": "Edit, rate, search, and export photos in AltRaw with alcedo-cli.",
       "version": "0.3.8"
     }
   ]
