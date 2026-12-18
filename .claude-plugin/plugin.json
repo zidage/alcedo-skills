@@ -1,6 +1,6 @@
 {
   "name": "alcedo",
-  "version": "0.3.8",
+  "version": "0.3.9",
   "description": "Edit, rate, search, and export photos in AltRaw with alcedo-cli (automation protocol 1).",
   "author": {
     "name": "Yurun Zi"
