@@ -2256,7 +2256,7 @@
   },
   {
     "changes_state": true,
-    "description": "Deletes 'element_ids'. With scope 'project' the photos leave the project; this needs the root folder as the current folder. With scope 'album' they leave the album 'folder_id', or the current album without it; a 'folder_id' that no folder has answers -32002 with data.error 'unknown_folder'. A photo that a task holds (a mark, rating, or paste adjustments batch that is saving) and a mounted photo in a delete from the project stay; 'skipped_ids' lists them, and the other photos are deleted. Answers -32002 (rejected) when a task holds every photo or another delete runs. Send it again after tasks.wait. A delete that the mounted folder rules refuse for every photo answers -32002 with data.error 'mounted_folder_structure_is_read_only', 'mounted_photo_is_present', or 'mounted_photo_is_missing'; the Delete mark stays available. Other start failures answer -32007 (failed).",
+    "description": "Deletes 'element_ids'. With scope 'project' the photos leave the project; this needs the root folder as the current folder. With scope 'album' they leave the album 'folder_id', or the current album without it; a 'folder_id' that no folder has answers -32002 with data.error 'unknown_folder'. A photo that a task holds (a mark, rating, or paste adjustments batch that is saving) and a mounted photo in a delete from the project stay; 'skipped_ids' lists them, and the other photos are deleted. Answers -32002 (rejected) when a task holds every photo or another delete runs. Send it again after tasks.wait. A delete that the mounted folder rules refuse for every photo answers -32002 with data.error 'mounted_folder_structure_is_read_only', 'mounted_photo_is_present', or 'mounted_photo_is_missing'; the Delete mark stays available. Other start failures answer -32007 (failed). 'mounted_files': 'keep' (the default) keeps each mounted photo and its file. 'trash' needs the scope 'project': it moves the file of each mounted photo to the trash of the operating system and removes the photo from the project with its edit history and its Versions; a missing mounted photo leaves the project. The files of the ordinary photos stay. A mounted photo whose file stays is in 'failed_ids', and 'file_failures' gives its reason: 'file_stays' (the volume has no trash, or another application uses the file), 'file_changed' (the file is not the file that the last scan read), 'mount_offline', or 'storage_failure'. When no photo was deleted, the -32007 answer has data.file_failures. The command has no permanent delete. While the current folder is a mounted folder, the scope of a delete with 'trash' is 'project'.",
     "method": "library.delete",
     "params_schema": {
       "additionalProperties": false,
@@ -2275,6 +2275,14 @@
           "maximum": 4294967295,
           "minimum": 1,
           "type": "integer"
+        },
+        "mounted_files": {
+          "description": "What the delete does with the file of a mounted photo; 'keep' by default. 'trash' needs the scope 'project'.",
+          "enum": [
+            "keep",
+            "trash"
+          ],
+          "type": "string"
         },
         "scope": {
           "enum": [
@@ -2302,6 +2310,9 @@
           "type": "array"
         },
         "failed_ids": {
+          "type": "array"
+        },
+        "file_failures": {
           "type": "array"
         },
         "skipped_ids": {
