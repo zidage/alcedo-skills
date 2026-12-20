@@ -310,7 +310,9 @@ Mark the result of a cull with the marks the user sees in the Library:
   codes to the code keys (`red` ... `gray`). A photo can have several codes.
 - The Delete mark (`library.delete_mark`) for rejects. Review them with `library.list` and
   `deleted: true`. The Delete mark never deletes files or photos; `library.delete` is a
-  separate step that you run only when the user asks for it explicitly.
+  separate step that you run only when the user asks for it explicitly. It deletes no file
+  unless you give `mounted_files` `trash`, which moves the files of mounted photos to the
+  trash of the operating system: give it only when the user asks you to delete the files.
 
 Each mark command returns a `task_id`; call `tasks.wait` before you read the marks back.
 

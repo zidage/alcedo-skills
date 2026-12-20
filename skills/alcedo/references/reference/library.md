@@ -850,7 +850,7 @@ alcedo-cli --json call library.color_label_name.set '{"code":"red","name":""}'
 <!-- BEGIN GENERATED: library.delete -->
 Changes state: yes. In a GUI session it needs agent control (`control.acquire`).
 
-Deletes 'element_ids'. With scope 'project' the photos leave the project; this needs the root folder as the current folder. With scope 'album' they leave the album 'folder_id', or the current album without it; a 'folder_id' that no folder has answers -32002 with data.error 'unknown_folder'. A photo that a task holds (a mark, rating, or paste adjustments batch that is saving) and a mounted photo in a delete from the project stay; 'skipped_ids' lists them, and the other photos are deleted. Answers -32002 (rejected) when a task holds every photo or another delete runs. Send it again after tasks.wait. A delete that the mounted folder rules refuse for every photo answers -32002 with data.error 'mounted_folder_structure_is_read_only', 'mounted_photo_is_present', or 'mounted_photo_is_missing'; the Delete mark stays available. Other start failures answer -32007 (failed).
+Deletes 'element_ids'. With scope 'project' the photos leave the project; this needs the root folder as the current folder. With scope 'album' they leave the album 'folder_id', or the current album without it; a 'folder_id' that no folder has answers -32002 with data.error 'unknown_folder'. A photo that a task holds (a mark, rating, or paste adjustments batch that is saving) and a mounted photo in a delete from the project stay; 'skipped_ids' lists them, and the other photos are deleted. Answers -32002 (rejected) when a task holds every photo or another delete runs. Send it again after tasks.wait. A delete that the mounted folder rules refuse for every photo answers -32002 with data.error 'mounted_folder_structure_is_read_only', 'mounted_photo_is_present', or 'mounted_photo_is_missing'; the Delete mark stays available. Other start failures answer -32007 (failed). 'mounted_files': 'keep' (the default) keeps each mounted photo and its file. 'trash' needs the scope 'project': it moves the file of each mounted photo to the trash of the operating system and removes the photo from the project with its edit history and its Versions; a missing mounted photo leaves the project. The files of the ordinary photos stay. A mounted photo whose file stays is in 'failed_ids', and 'file_failures' gives its reason: 'file_stays' (the volume has no trash, or another application uses the file), 'file_changed' (the file is not the file that the last scan read), 'mount_offline', or 'storage_failure'. When no photo was deleted, the -32007 answer has data.file_failures. The command has no permanent delete. While the current folder is a mounted folder, the scope of a delete with 'trash' is 'project'.
 
 **Parameters**
 
@@ -858,6 +858,7 @@ Deletes 'element_ids'. With scope 'project' the photos leave the project; this n
 | --- | --- | --- | --- | --- |
 | `element_ids` | array of integer | yes |  | at least 1 item(s); each item at least 1. |
 | `folder_id` | integer | no |  | 1 to 4294967295. Scope 'album' only: the album, from library.folders; the current album by default. |
+| `mounted_files` | `keep` \| `trash` | no |  | What the delete does with the file of a mounted photo; 'keep' by default. 'trash' needs the scope 'project'. |
 | `scope` | `project` \| `album` | yes |  |  |
 
 **Result**
@@ -866,13 +867,32 @@ Deletes 'element_ids'. With scope 'project' the photos leave the project; this n
 | --- | --- | --- | --- |
 | `deleted_ids` | array | yes |  |
 | `failed_ids` | array | yes |  |
+| `file_failures` | array | no |  |
 | `skipped_ids` | array | yes |  |
 <!-- END GENERATED: library.delete -->
 
-`library.delete` removes the photos from the project or the album. It does not delete the
-image files on the disk. With `scope` `album`, `folder_id` names the album; without it the
-current album is used. To mark photos for a later delete that the user reviews first, use
-`library.delete_mark`.
+`library.delete` removes the photos from the project or the album. Without `mounted_files`
+it deletes no image file on the disk and keeps each mounted photo. With `scope` `album`,
+`folder_id` names the album; without it the current album is used. To mark photos for a later
+delete that the user reviews first, use `library.delete_mark`.
+
+`mounted_files` `trash` with `scope` `project` also deletes mounted photos: AltRaw moves the
+file of each mounted photo to the trash of the operating system (the Recycle Bin on Windows),
+then removes the photo from the project with its edit history and its Versions. The user can
+restore the file from the trash; the edit history does not come back. Use it only when the user
+asks you to delete the files. The command has no permanent delete, and the files of ordinary
+photos always stay. While the current folder is a mounted folder, a delete with `trash` uses
+the `scope` `project`.
+
+A mounted photo whose file stays is kept, is in `failed_ids`, and has an entry in
+`file_failures`:
+
+| `reason` | Meaning |
+| --- | --- |
+| `file_stays` | The file was not moved to the trash: the volume has no trash, or another application uses the file. |
+| `file_changed` | The file on the disk is not the file that the last scan read. Run `library.sync`, then send the command again. |
+| `mount_offline` | The mounted folder is not reachable. |
+| `storage_failure` | The project could not record the delete. |
 
 **Errors**
 
@@ -887,8 +907,13 @@ current album is used. To mark photos for a later delete that the user reviews f
   while a `library.color_label`, `library.delete_mark`, or `library.rate` batch of these photos
   saves, while an adjustments paste runs, or while another delete runs. Wait for the task
   (`tasks.wait {"idle": true}`), then send the same command again.
+- `-32602` `/mounted_files`: `trash` with `scope` `album`, or a value that is not `keep` or
+  `trash`.
 - `-32002` with `data.error` `mounted_photo_is_present` or `mounted_photo_is_missing`: every
-  photo of a delete from the project is a mounted photo. Use `library.delete_mark` instead.
+  photo of a delete from the project is a mounted photo and `mounted_files` is not `trash`. Use
+  `library.delete_mark`, or `mounted_files` `trash` when the user asks you to delete the files.
+- `-32007` with `data.file_failures`: `mounted_files` is `trash` and no photo was deleted,
+  because the file of each mounted photo stays. Each item has `element_id` and `reason`.
 - `-32007`: the delete did not start for another reason, such as a running import or export,
   or no photo was deleted. `data.reason` gives the reason.
 
@@ -897,13 +922,14 @@ The command deletes the photos it can and keeps the others:
 | Field | Photos |
 | --- | --- |
 | `deleted_ids` | Deleted. |
-| `skipped_ids` | Kept: a mounted photo in a delete from the project, or a photo that a running task holds. Send the held photos again after `tasks.wait`. |
-| `failed_ids` | Not deleted for another reason. |
+| `skipped_ids` | Kept: a mounted photo in a delete from the project without `mounted_files` `trash`, or a photo that a running task holds. Send the held photos again after `tasks.wait`. |
+| `failed_ids` | Not deleted for another reason. With `mounted_files` `trash`, a mounted photo whose file stays; `file_failures` gives the reason. |
 
 **Example**
 
 ```bash
 alcedo-cli --json call library.delete '{"element_ids":[3,8],"scope":"project"}'
+alcedo-cli --json call library.delete '{"element_ids":[21],"scope":"project","mounted_files":"trash"}'
 ```
 
 Photo 8 is a mounted photo, so it stays:
