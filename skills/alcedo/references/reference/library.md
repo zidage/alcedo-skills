@@ -1349,6 +1349,85 @@ alcedo-cli --json call library.mount.move '{"element_ids":[44,45],"folder_id":12
 {"moved_ids":[44],"failed":[{"element_id":45,"reason":"name_taken"}],"message":"Moved 1 photo. The file stays: the folder has a file with the same name."}
 ```
 
+## `library.mount.move_folder`
+
+<!-- BEGIN GENERATED: library.mount.move_folder -->
+Changes state: yes. In a GUI session it needs agent control (`control.acquire`).
+
+Moves the mounted collection 'folder_id', with its disk directory and each entry in it, below the collection 'parent_folder_id' of the same mounted folder: its root collection or a collection below it, from library.folders. This command moves a directory of the user on the disk. The directory keeps its name. A move never merges two directories and never replaces an entry. The collection, its child collections, and its photos keep their ids, edit histories, marks, and collection links. Returns 'moved', 'folder_id', 'photo_count' (the photos whose path changed; 0 when 'moved' is false), 'message', and, when 'moved' is false, 'reason': 'name_taken' (the destination has a directory or a collection with the name), 'folder_changed' (the path of the collection has no directory now, or a link; no command ran), 'folder_stays' (the move failed: an application has a file of the directory open, or the directory is read-only), 'other_volume', 'photo_locked' (a task uses a photo of the collection; no command ran), 'already_in_folder', or 'into_own_subtree'. A scan of the mounted folder starts after the move. A refusal answers -32002 (rejected) with data.error 'unknown_folder', 'folder_not_mounted', 'folder_not_in_mount' (the root collection of a mounted folder as 'folder_id', or a parent of another mounted folder or of none), or 'directory_unreachable'. library.folder.move does not move a mounted collection.
+
+**Parameters**
+
+| Name | Type | Required | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `folder_id` | integer | yes |  | 1 to 4294967295. A folder id from library.folders. |
+| `parent_folder_id` | integer | yes |  | 1 to 4294967295. The new parent folder. |
+
+**Result**
+
+| Field | Type | Always | Notes |
+| --- | --- | --- | --- |
+| `folder_id` | integer | yes |  |
+| `message` | string | yes |  |
+| `moved` | boolean | yes |  |
+| `photo_count` | integer | yes |  |
+| `reason` | string | no |  |
+<!-- END GENERATED: library.mount.move_folder -->
+
+It is the drag of a mounted row in the Collections panel. The command changes the disk: tell the
+user before you move a directory. A move stays in one mount. `folder_id` is a folder below the
+root collection of a mounted folder, from [`library.folders`](#libraryfolders).
+`parent_folder_id` is the `folder_id` of [`library.mounts`](#librarymounts) for the root
+directory, or another folder of the same mount. A directory with no supported image file has no
+folder; it moves as an entry of a moved directory.
+
+The folder, its child folders, and its photos keep their ids after the move, so an id that you
+read before the move is correct after it. The `path` of each of these folders in
+[`library.folders`](#libraryfolders) changes.
+
+The answer is a result also when the folder stays. Read `moved`, then `reason`:
+
+| `reason` | Meaning |
+| --- | --- |
+| `name_taken` | The destination has a directory, a file, or a folder with the name. The command joins no directories and replaces no entry. |
+| `folder_changed` | The path of the folder has no directory, or it is a link. No command ran. Run [`library.sync`](#librarysync), then read the folders again. |
+| `folder_stays` | The operating system did not move the directory: an application has a file of it open (Windows), or the directory is read-only. |
+| `other_volume` | The directory of the destination is on another volume. |
+| `photo_locked` | A running task uses a photo of the folder. No command ran. Send the command again after `tasks.wait`. |
+| `already_in_folder` | `parent_folder_id` is the parent of the folder already. `message` is empty. |
+| `into_own_subtree` | `parent_folder_id` is the folder or a folder below it. `message` is empty. |
+
+After the command, a scan of the mount starts.
+[`library.mounts.wait_idle`](#librarymountswait_idle) waits for it.
+[`library.folder.move`](#libraryfoldermove) moves ordinary collections only; for a mounted
+folder it answers `mounted_folder_structure_is_read_only`.
+
+**Errors**
+
+- `-32002` with `data.error` `unknown_folder`: no folder has the id.
+- `-32002` with `data.error` `folder_not_mounted`: `folder_id` is an ordinary collection.
+- `-32002` with `data.error` `folder_not_in_mount`: `folder_id` is the root collection of a
+  mount, or `parent_folder_id` is not a folder of the mount of `folder_id`.
+- `-32002` with `data.error` `directory_unreachable`: the directory of the destination does not
+  exist.
+- `-32002`: the mount is offline, or an import is running.
+- `-32007`: the change could not be stored. The directory stays moved, and the next scan reads
+  it.
+
+**Example**
+
+```bash
+alcedo-cli --json call library.mount.move_folder '{"folder_id":13,"parent_folder_id":14}'
+```
+
+```json
+{"moved":true,"folder_id":13,"photo_count":212,"message":"Moved the folder \"Day 1\"."}
+```
+
+```json
+{"moved":false,"reason":"name_taken","folder_id":13,"photo_count":0,"message":"The folder \"Day 1\" stays: the destination has a folder with the same name."}
+```
+
 ## `library.mount.remove_missing`
 
 <!-- BEGIN GENERATED: library.mount.remove_missing -->
