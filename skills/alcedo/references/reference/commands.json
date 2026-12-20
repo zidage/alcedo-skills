@@ -3244,6 +3244,76 @@
   },
   {
     "changes_state": true,
+    "description": "Moves the files of the mounted photos 'element_ids' to the disk directory of the folder 'folder_id': the root collection of a mounted folder or a collection below it, from library.folders. This command moves files of the user on the disk. A file keeps its name, and it never replaces a file: a taken name leaves the file in its directory. Each moved photo keeps its element, edit history, marks, and collection links. Only a present photo of the mount of the folder moves. Returns 'moved_ids', 'failed' (each photo that stays, with 'element_id' and 'reason': 'name_taken', 'file_changed' (the file is not the file of the last scan; no command ran), 'file_stays' (the move failed), 'other_volume', 'not_in_mount', 'photo_is_missing', 'already_in_folder', or 'locked' (a task changes the photo)), and 'message'. A scan of the mount starts after the move; it removes a mounted collection whose directory holds no supported file. A refusal answers -32002 (rejected) with data.error 'unknown_folder', 'folder_not_mounted', 'folder_not_in_mount', or 'directory_unreachable'.",
+    "method": "library.mount.move",
+    "params_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "element_ids": {
+          "items": {
+            "maximum": 4294967295,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "folder_id": {
+          "description": "A folder id from library.folders.",
+          "maximum": 4294967295,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "timeout_ms": {
+          "default": 120000,
+          "description": "Time limit in milliseconds for the command to reach its terminal state.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "element_ids",
+        "folder_id"
+      ],
+      "type": "object"
+    },
+    "result_schema": {
+      "properties": {
+        "failed": {
+          "items": {
+            "properties": {
+              "element_id": {
+                "type": "integer"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "element_id",
+              "reason"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "message": {
+          "type": "string"
+        },
+        "moved_ids": {
+          "type": "array"
+        }
+      },
+      "required": [
+        "moved_ids",
+        "failed",
+        "message"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "changes_state": true,
     "description": "Removes each missing photo of the mounted folder 'mount_id' from the project (Remove Missing Photos of the Collections panel): the photo, its collection links, and its edit history. No file is removed from the disk, and a present photo stays. Returns the removed element ids and their image ids (at the same index; 0 for a photo without an image). An unknown mount id answers -32002 (rejected) with data.error 'unknown_mount'.",
     "method": "library.mount.remove_missing",
     "params_schema": {

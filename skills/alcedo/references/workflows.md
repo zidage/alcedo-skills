@@ -91,6 +91,16 @@ alcedo-cli call library.mounts '{"with_ids":true}'
 alcedo-cli call library.mount.remove_missing '{"mount_id":1}'
 ```
 
+`library.mount.move` moves the files of mounted photos to another folder of their mount. It
+changes the disk, so tell the user first. A file keeps its name and replaces no file; `failed`
+gives the reason of each photo that stays.
+
+```bash
+alcedo-cli call library.folders
+alcedo-cli call library.mount.move '{"element_ids":[44,45],"folder_id":12}'
+alcedo-cli call library.mounts.wait_idle '{"timeout_ms":600000}'
+```
+
 
 ## Cull many photos with contact sheets
 

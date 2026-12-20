@@ -1278,6 +1278,77 @@ alcedo-cli --json call library.mount.locate_photo '{"element_id":44,"path":"D:/P
 {"element_id":44,"located":true}
 ```
 
+## `library.mount.move`
+
+<!-- BEGIN GENERATED: library.mount.move -->
+Changes state: yes. In a GUI session it needs agent control (`control.acquire`).
+
+Moves the files of the mounted photos 'element_ids' to the disk directory of the folder 'folder_id': the root collection of a mounted folder or a collection below it, from library.folders. This command moves files of the user on the disk. A file keeps its name, and it never replaces a file: a taken name leaves the file in its directory. Each moved photo keeps its element, edit history, marks, and collection links. Only a present photo of the mount of the folder moves. Returns 'moved_ids', 'failed' (each photo that stays, with 'element_id' and 'reason': 'name_taken', 'file_changed' (the file is not the file of the last scan; no command ran), 'file_stays' (the move failed), 'other_volume', 'not_in_mount', 'photo_is_missing', 'already_in_folder', or 'locked' (a task changes the photo)), and 'message'. A scan of the mount starts after the move; it removes a mounted collection whose directory holds no supported file. A refusal answers -32002 (rejected) with data.error 'unknown_folder', 'folder_not_mounted', 'folder_not_in_mount', or 'directory_unreachable'.
+
+**Parameters**
+
+| Name | Type | Required | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `element_ids` | array of integer | yes |  | at least 1 item(s); each item at least 1. |
+| `folder_id` | integer | yes |  | 1 to 4294967295. A folder id from library.folders. |
+
+**Result**
+
+| Field | Type | Always | Notes |
+| --- | --- | --- | --- |
+| `failed` | array of object | yes |  |
+| `failed[].element_id` | integer | yes |  |
+| `failed[].reason` | string | yes |  |
+| `message` | string | yes |  |
+| `moved_ids` | array | yes |  |
+<!-- END GENERATED: library.mount.move -->
+
+It is the drop of a photo drag on a mounted folder in the Library. The command changes the disk:
+tell the user before you move files. A move stays in one mount: the mount of `folder_id` is the
+mount of the request. `folder_id` is the `folder_id` of [`library.mounts`](#librarymounts) for the
+root directory, or a folder below it from [`library.folders`](#libraryfolders). A directory with
+no supported image file has no folder.
+
+The answer is a result also when no photo moved. Read `failed`:
+
+| `reason` | Meaning |
+| --- | --- |
+| `name_taken` | The directory has a file with the name. The command replaces no file. |
+| `file_changed` | The file does not have the byte size and the modification time of the last scan. No command ran. Run [`library.sync`](#librarysync), then move again. |
+| `file_stays` | The operating system did not move the file: another application uses it, or the directory is read-only. |
+| `other_volume` | The directory of the folder is on another volume. |
+| `not_in_mount` | The id is not a mounted photo of the mount of the folder. |
+| `photo_is_missing` | The file of the photo is missing. |
+| `already_in_folder` | The file is in the directory already. |
+| `locked` | A running task changes the photo. Send the command again after `tasks.wait`. |
+
+A file with the same base name (a sidecar file, the JPEG of a RAW and JPEG pair) stays in its
+directory. After the move, a scan of the mount starts.
+[`library.mounts.wait_idle`](#librarymountswait_idle) waits for it. That scan removes a mounted
+collection whose directory holds no supported image file, so the `folder_id` of an emptied
+folder is gone after it.
+
+**Errors**
+
+- `-32002` with `data.error` `unknown_folder`: no folder has the id.
+- `-32002` with `data.error` `folder_not_mounted`: the folder is an ordinary collection.
+- `-32002` with `data.error` `folder_not_in_mount`: the last scan removed the folder.
+- `-32002` with `data.error` `directory_unreachable`: the mount is offline, or the directory of
+  the folder does not exist.
+- `-32002`: an import is running.
+- `-32007`: the change could not be stored. The moved files stay moved, and the next scan reads
+  them.
+
+**Example**
+
+```bash
+alcedo-cli --json call library.mount.move '{"element_ids":[44,45],"folder_id":12}'
+```
+
+```json
+{"moved_ids":[44],"failed":[{"element_id":45,"reason":"name_taken"}],"message":"Moved 1 photo. The file stays: the folder has a file with the same name."}
+```
+
 ## `library.mount.remove_missing`
 
 <!-- BEGIN GENERATED: library.mount.remove_missing -->
