@@ -101,6 +101,16 @@ alcedo-cli call library.mount.move '{"element_ids":[44,45],"folder_id":12}'
 alcedo-cli call library.mounts.wait_idle '{"timeout_ms":600000}'
 ```
 
+`library.mount.move_folder` moves a folder of a mounted folder, with its directory, below
+another folder of the same mount. It changes the disk, so tell the user first. The folder and
+its photos keep their ids. When `moved` is false, `reason` gives the cause.
+
+```bash
+alcedo-cli call library.folders
+alcedo-cli call library.mount.move_folder '{"folder_id":13,"parent_folder_id":14}'
+alcedo-cli call library.mounts.wait_idle '{"timeout_ms":600000}'
+```
+
 
 ## Cull many photos with contact sheets
 
