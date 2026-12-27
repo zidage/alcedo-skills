@@ -788,7 +788,7 @@
   },
   {
     "changes_state": true,
-    "description": "Sets several fields in order. Each change that alters a value is one history commit, applied after the frame of the previous one. The first change that fails stops the batch: the error data has 'applied' (the changes before it, which stay) and 'head_commit'. A change whose frame fails to render is committed and stays, so 'applied' counts it. Each commit has the author agent and the optional 'note'. A change of the 'odt' method follows the film_grain rule of editor.set unless a change of the batch writes film_grain; the rule commit belongs to that change and 'values' then lists film_grain.",
+    "description": "Set 1 to 64 fields. Use node_id to address one Grade without selecting it. With grouped=true, node_id is required. Submit distinct Grade fields for one Undo step. For a grouped edit, an invalid field or journal failure changes nothing. Equal values add no commit. By default, each change that alters a value is one history commit, applied after the frame of the previous one. The first change that fails stops the batch: the error data has 'applied' (the changes before it, which stay) and 'head_commit'. A change whose frame fails to render is committed and stays, so 'applied' counts it. Each commit has the author agent and the optional 'note'. A change of the 'odt' method follows the film_grain rule of editor.set unless a change of the batch writes film_grain; the rule commit belongs to that change and 'values' then lists film_grain.",
     "method": "editor.batch_set",
     "params_schema": {
       "additionalProperties": false,
@@ -817,6 +817,14 @@
           "minItems": 1,
           "type": "array"
         },
+        "grouped": {
+          "description": "Commit distinct fields of node_id together. Default false.",
+          "type": "boolean"
+        },
+        "node_id": {
+          "description": "Explicit Grade ID from nodes.graph. Only fields of that Grade are valid. Selection is unchanged.",
+          "type": "string"
+        },
         "note": {
           "description": "A note for the commits of this call. The History panel shows it with the author agent.",
           "type": "string"
@@ -844,6 +852,10 @@
             "string",
             "null"
           ]
+        },
+        "node_id": {
+          "description": "Explicit Grade ID from nodes.graph. Only fields of that Grade are valid. Selection is unchanged.",
+          "type": "string"
         },
         "values": {
           "type": "object"
@@ -4225,7 +4237,7 @@
   },
   {
     "changes_state": true,
-    "description": "Use uncropped top-left coordinates in 0..1. Radial geometry requires center, radius_x, radius_y, rotation in radians, inner_feather and outer_feather. Linear Gradient requires start and end. Brush uses ordered strokes. Radii, feather and Brush diameter use the short side.",
+    "description": "Use uncropped top-left coordinates in 0..1. Radial geometry requires center, radius_x, radius_y, rotation in radians, inner_feather and outer_feather. Linear Gradient requires distinct points. Coverage defaults to 1 at start and 0 at end. Reversing the points swaps the covered side. Invert complements coverage. Brush uses ordered strokes. Radii, feather and Brush diameter use the short side.",
     "method": "masks.add",
     "params_schema": {
       "additionalProperties": false,
@@ -4237,11 +4249,13 @@
               "additionalProperties": false,
               "properties": {
                 "x": {
+                  "description": "Fraction of reference width from the left.",
                   "maximum": 1,
                   "minimum": 0,
                   "type": "number"
                 },
                 "y": {
+                  "description": "Fraction of reference height from the top.",
                   "maximum": 1,
                   "minimum": 0,
                   "type": "number"
@@ -4257,11 +4271,13 @@
               "additionalProperties": false,
               "properties": {
                 "x": {
+                  "description": "Fraction of reference width from the left.",
                   "maximum": 1,
                   "minimum": 0,
                   "type": "number"
                 },
                 "y": {
+                  "description": "Fraction of reference height from the top.",
                   "maximum": 1,
                   "minimum": 0,
                   "type": "number"
@@ -4274,37 +4290,44 @@
               "type": "object"
             },
             "inner_feather": {
+              "description": "Fraction of the short side.",
               "maximum": 1,
               "minimum": 0,
               "type": "number"
             },
             "outer_feather": {
+              "description": "Fraction of the short side.",
               "maximum": 1,
               "minimum": 0,
               "type": "number"
             },
             "radius_x": {
+              "description": "Fraction of the short side.",
+              "exclusiveMinimum": 0,
               "maximum": 1,
-              "minimum": 0,
               "type": "number"
             },
             "radius_y": {
+              "description": "Fraction of the short side.",
+              "exclusiveMinimum": 0,
               "maximum": 1,
-              "minimum": 0,
               "type": "number"
             },
             "rotation": {
+              "description": "Radians.",
               "type": "number"
             },
             "start": {
               "additionalProperties": false,
               "properties": {
                 "x": {
+                  "description": "Fraction of reference width from the left.",
                   "maximum": 1,
                   "minimum": 0,
                   "type": "number"
                 },
                 "y": {
+                  "description": "Fraction of reference height from the top.",
                   "maximum": 1,
                   "minimum": 0,
                   "type": "number"
@@ -4338,11 +4361,13 @@
             "additionalProperties": false,
             "properties": {
               "feather": {
-                "maximum": 1,
+                "description": "Fraction of the short side. At most half the diameter.",
+                "maximum": 0.5,
                 "minimum": 0,
                 "type": "number"
               },
               "flow": {
+                "description": "Fraction of stroke strength.",
                 "maximum": 1,
                 "minimum": 0,
                 "type": "number"
@@ -4359,11 +4384,13 @@
                   "additionalProperties": false,
                   "properties": {
                     "x": {
+                      "description": "Fraction of reference width from the left.",
                       "maximum": 1,
                       "minimum": 0,
                       "type": "number"
                     },
                     "y": {
+                      "description": "Fraction of reference height from the top.",
                       "maximum": 1,
                       "minimum": 0,
                       "type": "number"
@@ -4379,8 +4406,9 @@
                 "type": "array"
               },
               "size": {
+                "description": "Diameter as a fraction of the short side. At least one reference pixel.",
+                "exclusiveMinimum": 0,
                 "maximum": 1,
-                "minimum": 0,
                 "type": "number"
               }
             },
@@ -4494,17 +4522,30 @@
             "properties": {
               "color_range": {
                 "additionalProperties": false,
+                "description": "Minimum counterclockwise width in degrees is 1. Hue can wrap through zero. Null clears the range.",
                 "properties": {
                   "hue_end": {
+                    "description": "OkLCh hue in degrees.",
+                    "exclusiveMinimum": 0,
+                    "maximum": 360,
                     "type": "number"
                   },
                   "hue_start": {
+                    "description": "OkLCh hue in degrees.",
+                    "exclusiveMaximum": 360,
+                    "minimum": 0,
                     "type": "number"
                   },
                   "min_chroma": {
+                    "description": "OkLCh chroma.",
+                    "maximum": 0.2,
+                    "minimum": 0.015,
                     "type": "number"
                   },
                   "softness": {
+                    "description": "Transition in degrees.",
+                    "exclusiveMinimum": 0,
+                    "maximum": 90,
                     "type": "number"
                   }
                 },
@@ -4605,6 +4646,7 @@
                     "type": "object"
                   },
                   "rotation": {
+                    "description": "Radians.",
                     "type": "number"
                   },
                   "start": {
@@ -4650,20 +4692,24 @@
               },
               "luminance_range": {
                 "additionalProperties": false,
+                "description": "High minus low must be at least 0.01 OkLab L. Null clears the range.",
                 "properties": {
                   "high": {
+                    "description": "OkLab L.",
                     "maximum": 1,
                     "minimum": 0,
                     "type": "number"
                   },
                   "low": {
+                    "description": "OkLab L.",
                     "maximum": 1,
                     "minimum": 0,
                     "type": "number"
                   },
                   "softness": {
-                    "maximum": 1,
-                    "minimum": 0,
+                    "description": "Transition in OkLab L.",
+                    "exclusiveMinimum": 0,
+                    "maximum": 0.5,
                     "type": "number"
                   }
                 },
@@ -4684,6 +4730,7 @@
                 "type": "string"
               },
               "opacity": {
+                "description": "Fraction of mask coverage.",
                 "maximum": 1,
                 "minimum": 0,
                 "type": "number"
@@ -4913,24 +4960,37 @@
   },
   {
     "changes_state": true,
-    "description": "Change fields or complete geometry in masks.add units. Null resets a range. Submit Brush strokes separately.",
+    "description": "Change fields or complete geometry in masks.add units. Null resets a range. Submit Brush strokes separately. Moving gradient endpoints keeps custom coverage values.",
     "method": "masks.update",
     "params_schema": {
       "additionalProperties": false,
       "properties": {
         "color_range": {
           "additionalProperties": false,
+          "description": "Minimum counterclockwise width in degrees is 1. Hue can wrap through zero. Null clears the range.",
           "properties": {
             "hue_end": {
+              "description": "OkLCh hue in degrees.",
+              "exclusiveMinimum": 0,
+              "maximum": 360,
               "type": "number"
             },
             "hue_start": {
+              "description": "OkLCh hue in degrees.",
+              "exclusiveMaximum": 360,
+              "minimum": 0,
               "type": "number"
             },
             "min_chroma": {
+              "description": "OkLCh chroma.",
+              "maximum": 0.2,
+              "minimum": 0.015,
               "type": "number"
             },
             "softness": {
+              "description": "Transition in degrees.",
+              "exclusiveMinimum": 0,
+              "maximum": 90,
               "type": "number"
             }
           },
@@ -4957,11 +5017,13 @@
               "additionalProperties": false,
               "properties": {
                 "x": {
+                  "description": "Fraction of reference width from the left.",
                   "maximum": 1,
                   "minimum": 0,
                   "type": "number"
                 },
                 "y": {
+                  "description": "Fraction of reference height from the top.",
                   "maximum": 1,
                   "minimum": 0,
                   "type": "number"
@@ -4977,11 +5039,13 @@
               "additionalProperties": false,
               "properties": {
                 "x": {
+                  "description": "Fraction of reference width from the left.",
                   "maximum": 1,
                   "minimum": 0,
                   "type": "number"
                 },
                 "y": {
+                  "description": "Fraction of reference height from the top.",
                   "maximum": 1,
                   "minimum": 0,
                   "type": "number"
@@ -4994,37 +5058,44 @@
               "type": "object"
             },
             "inner_feather": {
+              "description": "Fraction of the short side.",
               "maximum": 1,
               "minimum": 0,
               "type": "number"
             },
             "outer_feather": {
+              "description": "Fraction of the short side.",
               "maximum": 1,
               "minimum": 0,
               "type": "number"
             },
             "radius_x": {
+              "description": "Fraction of the short side.",
+              "exclusiveMinimum": 0,
               "maximum": 1,
-              "minimum": 0,
               "type": "number"
             },
             "radius_y": {
+              "description": "Fraction of the short side.",
+              "exclusiveMinimum": 0,
               "maximum": 1,
-              "minimum": 0,
               "type": "number"
             },
             "rotation": {
+              "description": "Radians.",
               "type": "number"
             },
             "start": {
               "additionalProperties": false,
               "properties": {
                 "x": {
+                  "description": "Fraction of reference width from the left.",
                   "maximum": 1,
                   "minimum": 0,
                   "type": "number"
                 },
                 "y": {
+                  "description": "Fraction of reference height from the top.",
                   "maximum": 1,
                   "minimum": 0,
                   "type": "number"
@@ -5044,20 +5115,24 @@
         },
         "luminance_range": {
           "additionalProperties": false,
+          "description": "High minus low must be at least 0.01 OkLab L. Null clears the range.",
           "properties": {
             "high": {
+              "description": "OkLab L.",
               "maximum": 1,
               "minimum": 0,
               "type": "number"
             },
             "low": {
+              "description": "OkLab L.",
               "maximum": 1,
               "minimum": 0,
               "type": "number"
             },
             "softness": {
-              "maximum": 1,
-              "minimum": 0,
+              "description": "Transition in OkLab L.",
+              "exclusiveMinimum": 0,
+              "maximum": 0.5,
               "type": "number"
             }
           },
@@ -5084,6 +5159,7 @@
           "type": "string"
         },
         "opacity": {
+          "description": "Fraction of mask coverage.",
           "maximum": 1,
           "minimum": 0,
           "type": "number"
@@ -5103,11 +5179,13 @@
             "additionalProperties": false,
             "properties": {
               "feather": {
-                "maximum": 1,
+                "description": "Fraction of the short side. At most half the diameter.",
+                "maximum": 0.5,
                 "minimum": 0,
                 "type": "number"
               },
               "flow": {
+                "description": "Fraction of stroke strength.",
                 "maximum": 1,
                 "minimum": 0,
                 "type": "number"
@@ -5124,11 +5202,13 @@
                   "additionalProperties": false,
                   "properties": {
                     "x": {
+                      "description": "Fraction of reference width from the left.",
                       "maximum": 1,
                       "minimum": 0,
                       "type": "number"
                     },
                     "y": {
+                      "description": "Fraction of reference height from the top.",
                       "maximum": 1,
                       "minimum": 0,
                       "type": "number"
@@ -5144,8 +5224,9 @@
                 "type": "array"
               },
               "size": {
+                "description": "Diameter as a fraction of the short side. At least one reference pixel.",
+                "exclusiveMinimum": 0,
                 "maximum": 1,
-                "minimum": 0,
                 "type": "number"
               }
             },
@@ -5761,7 +5842,7 @@
   },
   {
     "changes_state": true,
-    "description": "Insert on one live edge. Return the last new Grade as node_id.",
+    "description": "Insert on one live edge. Return the last new Grade as node_id. Parallel on Global -> DRT creates (Global, New) -> Parallel -> DRT. Both read the input of Global. To share Global, insert Serial on Global -> DRT, read Serial -> DRT with nodes.graph, then insert Parallel on that edge. Result: Global -> (Serial, New) -> Parallel -> DRT.",
     "method": "nodes.insert",
     "params_schema": {
       "additionalProperties": false,

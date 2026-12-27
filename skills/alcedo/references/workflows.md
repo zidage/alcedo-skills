@@ -643,3 +643,49 @@ call render.preview "$(jq -c '.file_stem="result"' <<<"$preview")" | jq .current
 
 Compare the result with the first PNG. Check the face and an unmasked area.
 If a reply is lost, [check the saved change](reference/nodes.md#recover-a-write) before continuing.
+
+## Adjust a lower slope on a parallel branch
+
+Start with a fresh, open photo and one global Grade before DRT. Use an uncropped, unrotated image.
+Set `CLI` and `SESSION` as in the portrait example. Use Bash and `jq`. Acquire control for a GUI session.
+
+Insert a serial Grade first so both branches receive the global adjustments.
+[Compare the two graphs](reference/nodes.md#nodesinsert). Read the new edge before the second insertion.
+
+```bash
+set -euo pipefail
+call() { "$CLI" --session "$SESSION" --json call "$@"; }
+display_edge() {
+  call nodes.graph | jq -ce '. as $g | .nodes[] | select(.type=="alcedo.node.drt") | .node_id as $id |
+    $g.edges[] | select(.to_node==$id and .to_port=="image")'
+}
+edge=$(display_edge)
+serial=$(call nodes.insert "$(jq -nc --argjson e "$edge" '{action:"serial",edge:$e}')" | jq -er .node_id)
+edge=$(display_edge)
+jq -e --arg id "$serial" '.from_node==$id' <<<"$edge"
+grade=$(call nodes.insert "$(jq -nc --argjson e "$edge" '{action:"parallel",edge:$e}')" | jq -er .node_id)
+call nodes.graph | jq .edges
+```
+
+Start at the lower point for full coverage. The upper point has zero coverage.
+Use the same Grade and mask IDs for both previews.
+
+```bash
+out=$(mktemp -d)
+mask=$(call masks.add "$(jq -nc --arg g "$grade" '{node_id:$g,kind:"linear_gradient",
+  geometry:{start:{x:0.5,y:0.735},end:{x:0.5,y:0.460}}}')" | jq -er .mask_id)
+for mode in mask overlay; do
+  call render.preview "$(jq -nc --arg dir "$out" --arg g "$grade" --arg m "$mask" --arg mode "$mode" '
+    {out_dir:$dir,file_stem:$mode,long_edge:1200,compare:"none",mask:{node_id:$g,mask_id:$m,mode:$mode}}')" | jq .current
+done
+```
+
+Check for white below the ramp and black above it. The red overlay must cover the lower slope.
+Use one history entry for Exposure and Shadows on this branch.
+
+```bash
+call editor.batch_set "$(jq -nc --arg g "$grade" '{node_id:$g,grouped:true,
+  changes:[{field:"exposure",value:0.5},{field:"shadows",value:20}],note:"Light the lower slope"}')"
+call editor.get "$(jq -nc --arg g "$grade" '{node_id:$g,fields:["exposure","shadows"]}')"
+call editor.history | jq .head_commit
+```

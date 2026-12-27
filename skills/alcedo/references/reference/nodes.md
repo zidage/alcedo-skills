@@ -202,7 +202,7 @@ alcedo-cli --json call nodes.create '{}'
 <!-- BEGIN GENERATED: nodes.insert -->
 Changes state: yes. In a GUI session it needs agent control (`control.acquire`).
 
-Insert on one live edge. Return the last new Grade as node_id.
+Insert on one live edge. Return the last new Grade as node_id. Parallel on Global -> DRT creates (Global, New) -> Parallel -> DRT. Both read the input of Global. To share Global, insert Serial on Global -> DRT, read Serial -> DRT with nodes.graph, then insert Parallel on that edge. Result: Global -> (Serial, New) -> Parallel -> DRT.
 
 **Parameters**
 
@@ -229,6 +229,24 @@ Use the four fields of a live edge. A stale edge fails. The returned ID names th
 ```bash
 alcedo-cli --json call nodes.insert '{"action":"parallel","edge":{"from_node":"grade.primary","from_port":"image","to_node":"drt","to_port":"image"}}'
 ```
+
+Parallel splits at the **input** of the Grade that supplies the edge. With the original
+Global → DRT edge, the new Grade receives the same image as Global.
+
+```text
+Input ┬─ Global ─┬─ Parallel → DRT
+      └─ New ────┘
+```
+
+To apply Global to both branches, first insert a serial Grade on Global → DRT.
+Read `nodes.graph` again. Insert Parallel on the new Serial → DRT edge.
+
+```text
+Input → Global ┬─ Serial ─┬─ Parallel → DRT
+               └─ New ────┘
+```
+
+See the [lower slope example](../workflows.md#adjust-a-lower-slope-on-a-parallel-branch).
 
 ## `nodes.rewire`
 
