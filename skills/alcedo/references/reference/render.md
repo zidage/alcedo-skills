@@ -5,7 +5,7 @@
 <!-- BEGIN GENERATED: render.preview -->
 Changes state: no.
 
-Renders the open image with the current edits and writes <file_stem>_current.png into out_dir. With compare 'root' (the default), it also renders the image as imported (the root) and writes <file_stem>_root.png; with compare 'none', it renders and writes only the current file. file_stem defaults to the photo file name without its extension. The long edge of each file is long_edge pixels at most. 'region' (x, y, w, h in 0..1 of the cropped image) renders only that part. The files must not exist: the command creates new files and does not replace existing ones. Answers -32005 while the editor renders another image job, for example an open comparison; that job continues.
+Renders the open image with the current edits and writes <file_stem>_current.png into out_dir. With compare 'root' (the default), it also renders the image as imported (the root) and writes <file_stem>_root.png; with compare 'none', it renders and writes only the current file. file_stem defaults to the photo file name without its extension. The long edge of each file is long_edge pixels at most. 'region' (x, y, w, h in 0..1 of the cropped image) renders only that part. The files must not exist: the command creates new files and does not replace existing ones. Answers -32005 while the editor renders another image job, for example an open comparison. The optional mask object selects final Grade coverage or one mask_id. It writes grayscale or a 50% red overlay. With mask, compare defaults to none. An explicit root remains the imported photo.
 
 **Parameters**
 
@@ -14,6 +14,10 @@ Renders the open image with the current edits and writes <file_stem>_current.png
 | `compare` | `none` \| `root` | no | `"root"` | 'root' also writes the imported image. |
 | `file_stem` | string | no |  | First part of the file names. Default: the photo file name without its extension. |
 | `long_edge` | integer | no | `2048` | 16 to 4096. |
+| `mask` | object | no |  |  |
+| `mask.mask_id` | string | no |  |  |
+| `mask.mode` | `mask` \| `overlay` | yes |  |  |
+| `mask.node_id` | string | yes |  |  |
 | `out_dir` | string | yes |  | Folder of the PNG files. |
 | `region` | object | no |  |  |
 | `region.h` | number | yes |  | 0 to 1. |
@@ -71,3 +75,9 @@ alcedo-cli --json call render.preview '{"out_dir":"D:/Photos/previews","long_edg
 ```json
 {"current":{"height":512,"path":"D:/Photos/previews/detail_current.png","width":341}}
 ```
+
+## Inspect coverage
+
+Use `mask.mode` of `mask` for grayscale or `overlay` for red on the photo.
+Supply `node_id` alone with the mode to see the final Grade coverage. Add `mask_id` for one operand.
+Missing coverage returns an error. Use a fresh file name for each [portrait check](../workflows.md#light-a-face-on-one-grade).

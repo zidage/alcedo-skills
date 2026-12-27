@@ -36,7 +36,7 @@ Behavior to know about in AltRaw 0.3.3 (protocol version 1), and the open work.
   and start again. The project keeps the edits of the last successful save.
 - **`editor.batch_set` is not atomic.** When a change fails, the changes before it stay (see
   [editor.batch_set](reference/editor.md#editorbatch_set)).
-- **No local adjustments.** Masks and brushes have no command.
+- **Local adjustments depend on the build.** Check `session.describe` for [mask commands](reference/masks.md). Brush strokes require Brush support. AI masks can receive field edits but cannot be created by these commands.
 - **Rotation shrinks the crop.** The editor keeps the rotated crop inside the image, so after a
   rotation the crop rectangle is smaller than you sent. Read the returned value.
 

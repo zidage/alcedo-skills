@@ -77,10 +77,16 @@ Film Grain.
 
 ## `adjustments.copy`
 
+Copy a transferable Grade by its `node_id`. Include the Masks item to transfer the analytic masks.
+Paste preserves the fractions of image width and height. On a photo with another aspect ratio,
+inspect the new mask overlay. Check the returned `skipped_ai_masks` list. A group that needs an
+excluded AI operand cannot be copied intact. A Mixer graph returns a serial-path error.
+Keep the source graph intact when transfer fails.
+
 <!-- BEGIN GENERATED: adjustments.copy -->
 Changes state: no.
 
-Copies adjustments of a photo, like Copy Adjustments: builds a package from the chosen items of a Version (the active Version without 'version_id') and returns its 'package_id' for adjustments.paste. Without 'items' every available item is copied, also crop_rotate and color_temp. An entry of 'items' names a node (adjustments.items) and one 'item' of it; an entry without 'item' copies every available item of the node. The package keeps the copied values for the session; later edits of the photo do not change it.
+Copies adjustments of a photo, like Copy Adjustments: builds a package from the chosen items of a Version (the active Version without 'version_id') and returns its 'package_id' for adjustments.paste. Without 'items' every available item is copied, also crop_rotate and color_temp. An entry of 'items' names a node (adjustments.items) and one 'item' of it; an entry without 'item' copies every available item of the node. The package expires on project change or session end. Later edits of the photo do not change it.
 
 **Parameters**
 

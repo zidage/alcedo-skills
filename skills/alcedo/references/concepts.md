@@ -151,8 +151,7 @@ active Version is the current state of the photo.
 ## Color Grades
 
 A **Color Grade** is a node of the image that holds color adjustments and the Masks of one Mask
-Group. The image runs from the Develop node through the Color Grades to the display transform;
-this is the image path. `nodes.list` lists the Color Grades in that order.
+Group. The image can branch between Develop and the display transform. Use [nodes.graph](reference/nodes.md#nodesgraph) to inspect the bindings. A [Mixer](reference/mixers.md) joins the inputs. Each Grade owns its [masks](reference/masks.md).
 
 - A **hidden** Color Grade stays on the image path, and the render skips it in the preview, the
   thumbnails, and the export. Its parameters and Masks stay in the document and stay editable.
@@ -175,7 +174,7 @@ the current value.
 
 Each field belongs to one node of the image: crop, white balance, and the RAW settings belong to
 the Develop node, `odt` belongs to the display transform node, and the color fields belong to a
-Color Grade node. The editor commands find the node themselves; a client does not select a node.
+Color Grade node. Pass the Grade ID as `node_id` to `editor.get` or `editor.set` for fields it owns. An invalid ID or field owner fails. Omit the ID to use the usual panel rules.
 In the GUI session, a field that the selected node supports goes to that node, and all other
 fields go to their own node. Thus, an agent can crop while the user has a Color Grade node
 selected, and the selection does not change. A write of some properties of an object field

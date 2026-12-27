@@ -1,7 +1,7 @@
 [
   {
     "changes_state": false,
-    "description": "Copies adjustments of a photo, like Copy Adjustments: builds a package from the chosen items of a Version (the active Version without 'version_id') and returns its 'package_id' for adjustments.paste. Without 'items' every available item is copied, also crop_rotate and color_temp. An entry of 'items' names a node (adjustments.items) and one 'item' of it; an entry without 'item' copies every available item of the node. The package keeps the copied values for the session; later edits of the photo do not change it.",
+    "description": "Copies adjustments of a photo, like Copy Adjustments: builds a package from the chosen items of a Version (the active Version without 'version_id') and returns its 'package_id' for adjustments.paste. Without 'items' every available item is copied, also crop_rotate and color_temp. An entry of 'items' names a node (adjustments.items) and one 'item' of it; an entry without 'item' copies every available item of the node. The package expires on project change or session end. Later edits of the photo do not change it.",
     "method": "adjustments.copy",
     "params_schema": {
       "additionalProperties": false,
@@ -1076,6 +1076,10 @@
           },
           "type": "array"
         },
+        "node_id": {
+          "description": "Explicit Grade ID from nodes.graph. Only fields of that Grade are valid. Selection is unchanged.",
+          "type": "string"
+        },
         "timeout_ms": {
           "default": 120000,
           "description": "Time limit in milliseconds for the command to reach its terminal state.",
@@ -1099,6 +1103,10 @@
         },
         "image_id": {
           "type": "integer"
+        },
+        "node_id": {
+          "description": "Explicit Grade ID from nodes.graph. Only fields of that Grade are valid. Selection is unchanged.",
+          "type": "string"
         },
         "state": {
           "type": "string"
@@ -1267,6 +1275,10 @@
         "field": {
           "type": "string"
         },
+        "node_id": {
+          "description": "Explicit Grade ID from nodes.graph. Only fields of that Grade are valid. Selection is unchanged.",
+          "type": "string"
+        },
         "note": {
           "description": "A note for the commits of this call. The History panel shows it with the author agent.",
           "type": "string"
@@ -1302,6 +1314,10 @@
             "string",
             "null"
           ]
+        },
+        "node_id": {
+          "description": "Explicit Grade ID from nodes.graph. Only fields of that Grade are valid. Selection is unchanged.",
+          "type": "string"
         },
         "value": {
           "type": [
@@ -1476,6 +1492,17 @@
         },
         "out_dir": {
           "description": "The output folder. It is created when it does not exist.",
+          "type": "string"
+        },
+        "output_color": {
+          "description": "drt: the output encoding of the DRT of each photo. srgb, display_p3, adobe_rgb, or prophoto: that SDR encoding and its ICC profile for every SDR photo.",
+          "enum": [
+            "drt",
+            "srgb",
+            "display_p3",
+            "adobe_rgb",
+            "prophoto"
+          ],
           "type": "string"
         },
         "png_level": {
@@ -2256,7 +2283,7 @@
   },
   {
     "changes_state": true,
-    "description": "Deletes 'element_ids'. With scope 'project' the photos leave the project; this needs the root folder as the current folder. With scope 'album' they leave the album 'folder_id', or the current album without it; a 'folder_id' that no folder has answers -32002 with data.error 'unknown_folder'. A photo that a task holds (a mark, rating, or paste adjustments batch that is saving) and a mounted photo in a delete from the project stay; 'skipped_ids' lists them, and the other photos are deleted. Answers -32002 (rejected) when a task holds every photo or another delete runs. Send it again after tasks.wait. A delete that the mounted folder rules refuse for every photo answers -32002 with data.error 'mounted_folder_structure_is_read_only', 'mounted_photo_is_present', or 'mounted_photo_is_missing'; the Delete mark stays available. Other start failures answer -32007 (failed).",
+    "description": "Deletes 'element_ids'. With scope 'project' the photos leave the project; this needs the root folder as the current folder. With scope 'album' they leave the album 'folder_id', or the current album without it; a 'folder_id' that no folder has answers -32002 with data.error 'unknown_folder'. A photo that a task holds (a mark, rating, or paste adjustments batch that is saving) and a mounted photo in a delete from the project stay; 'skipped_ids' lists them, and the other photos are deleted. Answers -32002 (rejected) when a task holds every photo or another delete runs. Send it again after tasks.wait. A delete that the mounted folder rules refuse for every photo answers -32002 with data.error 'mounted_folder_structure_is_read_only', 'mounted_photo_is_present', or 'mounted_photo_is_missing'; the Delete mark stays available. Other start failures answer -32007 (failed). 'mounted_files': 'keep' (the default) keeps each mounted photo and its file. 'trash' needs the scope 'project': it moves the file of each mounted photo to the trash of the operating system and removes the photo from the project with its edit history and its Versions; a missing mounted photo leaves the project. The files of the ordinary photos stay. A mounted photo whose file stays is in 'failed_ids', and 'file_failures' gives its reason: 'file_stays' (the volume has no trash, or another application uses the file), 'file_changed' (the file is not the file that the last scan read), 'mount_offline', or 'storage_failure'. When no photo was deleted, the -32007 answer has data.file_failures. The command has no permanent delete. While the current folder is a mounted folder, the scope of a delete with 'trash' is 'project'.",
     "method": "library.delete",
     "params_schema": {
       "additionalProperties": false,
@@ -2275,6 +2302,14 @@
           "maximum": 4294967295,
           "minimum": 1,
           "type": "integer"
+        },
+        "mounted_files": {
+          "description": "What the delete does with the file of a mounted photo; 'keep' by default. 'trash' needs the scope 'project'.",
+          "enum": [
+            "keep",
+            "trash"
+          ],
+          "type": "string"
         },
         "scope": {
           "enum": [
@@ -2302,6 +2337,9 @@
           "type": "array"
         },
         "failed_ids": {
+          "type": "array"
+        },
+        "file_failures": {
           "type": "array"
         },
         "skipped_ids": {
@@ -3233,6 +3271,135 @@
   },
   {
     "changes_state": true,
+    "description": "Moves the files of the mounted photos 'element_ids' to the disk directory of the folder 'folder_id': the root collection of a mounted folder or a collection below it, from library.folders. This command moves files of the user on the disk. A file keeps its name, and it never replaces a file: a taken name leaves the file in its directory. Each moved photo keeps its element, edit history, marks, and collection links. Only a present photo of the mount of the folder moves. Returns 'moved_ids', 'failed' (each photo that stays, with 'element_id' and 'reason': 'name_taken', 'file_changed' (the file is not the file of the last scan; no command ran), 'file_stays' (the move failed), 'other_volume', 'not_in_mount', 'photo_is_missing', 'already_in_folder', or 'locked' (a task changes the photo)), and 'message'. A scan of the mount starts after the move; it removes a mounted collection whose directory holds no supported file. A refusal answers -32002 (rejected) with data.error 'unknown_folder', 'folder_not_mounted', 'folder_not_in_mount', or 'directory_unreachable'.",
+    "method": "library.mount.move",
+    "params_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "element_ids": {
+          "items": {
+            "maximum": 4294967295,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "folder_id": {
+          "description": "A folder id from library.folders.",
+          "maximum": 4294967295,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "timeout_ms": {
+          "default": 120000,
+          "description": "Time limit in milliseconds for the command to reach its terminal state.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "element_ids",
+        "folder_id"
+      ],
+      "type": "object"
+    },
+    "result_schema": {
+      "properties": {
+        "failed": {
+          "items": {
+            "properties": {
+              "element_id": {
+                "type": "integer"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "element_id",
+              "reason"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "message": {
+          "type": "string"
+        },
+        "moved_ids": {
+          "type": "array"
+        }
+      },
+      "required": [
+        "moved_ids",
+        "failed",
+        "message"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "changes_state": true,
+    "description": "Moves the mounted collection 'folder_id', with its disk directory and each entry in it, below the collection 'parent_folder_id' of the same mounted folder: its root collection or a collection below it, from library.folders. This command moves a directory of the user on the disk. The directory keeps its name. A move never merges two directories and never replaces an entry. The collection, its child collections, and its photos keep their ids, edit histories, marks, and collection links. Returns 'moved', 'folder_id', 'photo_count' (the photos whose path changed; 0 when 'moved' is false), 'message', and, when 'moved' is false, 'reason': 'name_taken' (the destination has a directory or a collection with the name), 'folder_changed' (the path of the collection has no directory now, or a link; no command ran), 'folder_stays' (the move failed: an application has a file of the directory open, or the directory is read-only), 'other_volume', 'photo_locked' (a task uses a photo of the collection; no command ran), 'already_in_folder', or 'into_own_subtree'. A scan of the mounted folder starts after the move. A refusal answers -32002 (rejected) with data.error 'unknown_folder', 'folder_not_mounted', 'folder_not_in_mount' (the root collection of a mounted folder as 'folder_id', or a parent of another mounted folder or of none), or 'directory_unreachable'. library.folder.move does not move a mounted collection.",
+    "method": "library.mount.move_folder",
+    "params_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "folder_id": {
+          "description": "A folder id from library.folders.",
+          "maximum": 4294967295,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "parent_folder_id": {
+          "description": "The new parent folder.",
+          "maximum": 4294967295,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "timeout_ms": {
+          "default": 120000,
+          "description": "Time limit in milliseconds for the command to reach its terminal state.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "folder_id",
+        "parent_folder_id"
+      ],
+      "type": "object"
+    },
+    "result_schema": {
+      "properties": {
+        "folder_id": {
+          "type": "integer"
+        },
+        "message": {
+          "type": "string"
+        },
+        "moved": {
+          "type": "boolean"
+        },
+        "photo_count": {
+          "type": "integer"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "moved",
+        "folder_id",
+        "photo_count",
+        "message"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "changes_state": true,
     "description": "Removes each missing photo of the mounted folder 'mount_id' from the project (Remove Missing Photos of the Collections panel): the photo, its collection links, and its edit history. No file is removed from the disk, and a present photo stays. Returns the removed element ids and their image ids (at the same index; 0 for a photo without an image). An unknown mount id answers -32002 (rejected) with data.error 'unknown_mount'.",
     "method": "library.mount.remove_missing",
     "params_schema": {
@@ -4057,6 +4224,1616 @@
     }
   },
   {
+    "changes_state": true,
+    "description": "Use uncropped top-left coordinates in 0..1. Radial geometry requires center, radius_x, radius_y, rotation in radians, inner_feather and outer_feather. Linear Gradient requires start and end. Brush uses ordered strokes. Radii, feather and Brush diameter use the short side.",
+    "method": "masks.add",
+    "params_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "geometry": {
+          "additionalProperties": false,
+          "properties": {
+            "center": {
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "y": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ],
+              "type": "object"
+            },
+            "end": {
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "y": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ],
+              "type": "object"
+            },
+            "inner_feather": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "outer_feather": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "radius_x": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "radius_y": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "rotation": {
+              "type": "number"
+            },
+            "start": {
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "y": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "object"
+        },
+        "kind": {
+          "enum": [
+            "radial",
+            "linear_gradient",
+            "brush"
+          ],
+          "type": "string"
+        },
+        "node_id": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "strokes": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "feather": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "flow": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "mode": {
+                "enum": [
+                  "paint",
+                  "erase"
+                ],
+                "type": "string"
+              },
+              "points": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "x": {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "y": {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y"
+                  ],
+                  "type": "object"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "size": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "mode",
+              "size",
+              "feather",
+              "flow",
+              "points"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "timeout_ms": {
+          "default": 120000,
+          "description": "Time limit in milliseconds for the command to reach its terminal state.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "node_id"
+      ],
+      "type": "object"
+    },
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "head_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mask_id": {
+          "type": "string"
+        },
+        "node_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "node_id",
+        "mask_id",
+        "head_commit"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "changes_state": false,
+    "description": "Read stored masks, operand order and postfix expression. Null means implicit Add.",
+    "method": "masks.list",
+    "params_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "node_id": {
+          "type": "string"
+        },
+        "timeout_ms": {
+          "default": 120000,
+          "description": "Time limit in milliseconds for the command to reach its terminal state.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "node_id"
+      ],
+      "type": "object"
+    },
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "expression": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "mask_id": {
+                "type": "string"
+              },
+              "op": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "op"
+            ],
+            "type": "object"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "head_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "masks": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "color_range": {
+                "additionalProperties": false,
+                "properties": {
+                  "hue_end": {
+                    "type": "number"
+                  },
+                  "hue_start": {
+                    "type": "number"
+                  },
+                  "min_chroma": {
+                    "type": "number"
+                  },
+                  "softness": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "hue_start",
+                  "hue_end",
+                  "softness"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "deletion_protected": {
+                "type": "boolean"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "geometry": {
+                "additionalProperties": false,
+                "properties": {
+                  "analysis_height": {
+                    "type": "number"
+                  },
+                  "analysis_width": {
+                    "type": "number"
+                  },
+                  "center": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ],
+                    "type": "object"
+                  },
+                  "end": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ],
+                    "type": "object"
+                  },
+                  "feather_px": {
+                    "type": "number"
+                  },
+                  "inner_feather": {
+                    "type": "number"
+                  },
+                  "outer_feather": {
+                    "type": "number"
+                  },
+                  "radius_x": {
+                    "type": "number"
+                  },
+                  "radius_y": {
+                    "type": "number"
+                  },
+                  "reference_bounds": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "h": {
+                        "type": "number"
+                      },
+                      "w": {
+                        "type": "number"
+                      },
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y",
+                      "w",
+                      "h"
+                    ],
+                    "type": "object"
+                  },
+                  "rotation": {
+                    "type": "number"
+                  },
+                  "start": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ],
+                    "type": "object"
+                  },
+                  "translation_px": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              "invert": {
+                "type": "boolean"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "luminance_range": {
+                "additionalProperties": false,
+                "properties": {
+                  "high": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "low": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "softness": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "low",
+                  "high",
+                  "softness"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "mask_id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "opacity": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "range_mode": {
+                "enum": [
+                  "include",
+                  "exclude_hue",
+                  "exclude_luminance",
+                  "exclude_each",
+                  "exclude_overlap"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "color_range",
+              "deletion_protected",
+              "enabled",
+              "geometry",
+              "invert",
+              "kind",
+              "luminance_range",
+              "mask_id",
+              "name",
+              "opacity",
+              "range_mode"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "node_id": {
+          "type": "string"
+        },
+        "operand_order": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "node_id",
+        "head_commit",
+        "masks",
+        "operand_order",
+        "expression"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "changes_state": true,
+    "description": "Move to a zero-based operand index within the group.",
+    "method": "masks.move",
+    "params_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "mask_id": {
+          "type": "string"
+        },
+        "node_id": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "timeout_ms": {
+          "default": 120000,
+          "description": "Time limit in milliseconds for the command to reach its terminal state.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "index",
+        "node_id",
+        "mask_id"
+      ],
+      "type": "object"
+    },
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "head_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mask_id": {
+          "type": "string"
+        },
+        "node_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "node_id",
+        "mask_id",
+        "head_commit"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "changes_state": true,
+    "description": "Remove one unprotected mask.",
+    "method": "masks.remove",
+    "params_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "mask_id": {
+          "type": "string"
+        },
+        "node_id": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "timeout_ms": {
+          "default": 120000,
+          "description": "Time limit in milliseconds for the command to reach its terminal state.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "node_id",
+        "mask_id"
+      ],
+      "type": "object"
+    },
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "head_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mask_id": {
+          "type": "string"
+        },
+        "node_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "node_id",
+        "mask_id",
+        "head_commit"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "changes_state": true,
+    "description": "Set the incoming operation or toggle Complement on the operand. Source inversion stays unchanged.",
+    "method": "masks.set_operation",
+    "params_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "mask_id": {
+          "type": "string"
+        },
+        "node_id": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "operation": {
+          "enum": [
+            "add",
+            "intersect",
+            "subtract",
+            "xor",
+            "complement"
+          ],
+          "type": "string"
+        },
+        "timeout_ms": {
+          "default": 120000,
+          "description": "Time limit in milliseconds for the command to reach its terminal state.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "operation",
+        "node_id",
+        "mask_id"
+      ],
+      "type": "object"
+    },
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "head_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mask_id": {
+          "type": "string"
+        },
+        "node_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "node_id",
+        "mask_id",
+        "head_commit"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "changes_state": true,
+    "description": "Change fields or complete geometry in masks.add units. Null resets a range. Submit Brush strokes separately.",
+    "method": "masks.update",
+    "params_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "color_range": {
+          "additionalProperties": false,
+          "properties": {
+            "hue_end": {
+              "type": "number"
+            },
+            "hue_start": {
+              "type": "number"
+            },
+            "min_chroma": {
+              "type": "number"
+            },
+            "softness": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "hue_start",
+            "hue_end",
+            "softness"
+          ],
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "deletion_protected": {
+          "type": "boolean"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "geometry": {
+          "additionalProperties": false,
+          "properties": {
+            "center": {
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "y": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ],
+              "type": "object"
+            },
+            "end": {
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "y": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ],
+              "type": "object"
+            },
+            "inner_feather": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "outer_feather": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "radius_x": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "radius_y": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "rotation": {
+              "type": "number"
+            },
+            "start": {
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "y": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ],
+              "type": "object"
+            }
+          },
+          "type": "object"
+        },
+        "invert": {
+          "type": "boolean"
+        },
+        "luminance_range": {
+          "additionalProperties": false,
+          "properties": {
+            "high": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "low": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "softness": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "low",
+            "high",
+            "softness"
+          ],
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "mask_id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "node_id": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "opacity": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "range_mode": {
+          "enum": [
+            "include",
+            "exclude_hue",
+            "exclude_luminance",
+            "exclude_each",
+            "exclude_overlap"
+          ],
+          "type": "string"
+        },
+        "strokes": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "feather": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "flow": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "mode": {
+                "enum": [
+                  "paint",
+                  "erase"
+                ],
+                "type": "string"
+              },
+              "points": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "x": {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "y": {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y"
+                  ],
+                  "type": "object"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "size": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "mode",
+              "size",
+              "feather",
+              "flow",
+              "points"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "timeout_ms": {
+          "default": 120000,
+          "description": "Time limit in milliseconds for the command to reach its terminal state.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "node_id",
+        "mask_id"
+      ],
+      "type": "object"
+    },
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "head_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mask_id": {
+          "type": "string"
+        },
+        "node_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "node_id",
+        "mask_id",
+        "head_commit"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "changes_state": true,
+    "description": "Append a clean Grade at the split, or use an existing producer_id.",
+    "method": "mixers.add_input",
+    "params_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "node_id": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "producer_id": {
+          "type": "string"
+        },
+        "timeout_ms": {
+          "default": 120000,
+          "description": "Time limit in milliseconds for the command to reach its terminal state.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "node_id"
+      ],
+      "type": "object"
+    },
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "head_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "node_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "head_commit"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "changes_state": true,
+    "description": "Change Mixer kind without changing bindings.",
+    "method": "mixers.convert",
+    "params_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "parallel",
+            "layer"
+          ],
+          "type": "string"
+        },
+        "node_id": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "timeout_ms": {
+          "default": 120000,
+          "description": "Time limit in milliseconds for the command to reach its terminal state.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "node_id"
+      ],
+      "type": "object"
+    },
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "head_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "node_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "head_commit"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "changes_state": true,
+    "description": "Replace one port's producer. Preserve other readers.",
+    "method": "mixers.reconnect",
+    "params_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "node_id": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "port_id": {
+          "type": "string"
+        },
+        "producer_id": {
+          "type": "string"
+        },
+        "timeout_ms": {
+          "default": 120000,
+          "description": "Time limit in milliseconds for the command to reach its terminal state.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "port_id",
+        "producer_id",
+        "node_id"
+      ],
+      "type": "object"
+    },
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "head_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "node_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "head_commit"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "changes_state": true,
+    "description": "Bypass each surviving consumer with an explicit edge. Additional Mixer IDs are removed together.",
+    "method": "mixers.remove",
+    "params_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "additional_mixers": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "bypass": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "from_node": {
+                "type": "string"
+              },
+              "from_port": {
+                "type": "string"
+              },
+              "to_node": {
+                "type": "string"
+              },
+              "to_port": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from_node",
+              "from_port",
+              "to_node",
+              "to_port"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "node_id": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "timeout_ms": {
+          "default": 120000,
+          "description": "Time limit in milliseconds for the command to reach its terminal state.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "bypass",
+        "node_id"
+      ],
+      "type": "object"
+    },
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "head_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "node_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "head_commit"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "changes_state": true,
+    "description": "Remove one named input. Keep at least two.",
+    "method": "mixers.remove_input",
+    "params_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "node_id": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "port_id": {
+          "type": "string"
+        },
+        "timeout_ms": {
+          "default": 120000,
+          "description": "Time limit in milliseconds for the command to reach its terminal state.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "port_id",
+        "node_id"
+      ],
+      "type": "object"
+    },
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "head_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "node_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "head_commit"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "changes_state": true,
+    "description": "Supply every port ID once in saved order.",
+    "method": "mixers.reorder",
+    "params_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "node_id": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "order": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "timeout_ms": {
+          "default": 120000,
+          "description": "Time limit in milliseconds for the command to reach its terminal state.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "order",
+        "node_id"
+      ],
+      "type": "object"
+    },
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "head_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "node_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "head_commit"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "changes_state": true,
+    "description": "Set the Layer blend mode.",
+    "method": "mixers.set_mode",
+    "params_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "normal",
+            "color",
+            "luminosity",
+            "multiply",
+            "add",
+            "screen",
+            "soft_light",
+            "difference"
+          ],
+          "type": "string"
+        },
+        "node_id": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "timeout_ms": {
+          "default": 120000,
+          "description": "Time limit in milliseconds for the command to reach its terminal state.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "mode",
+        "node_id"
+      ],
+      "type": "object"
+    },
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "head_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "node_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "head_commit"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "changes_state": true,
+    "description": "Create a clean detached Grade. Use nodes.insert for a connected Grade.",
+    "method": "nodes.create",
+    "params_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "note": {
+          "type": "string"
+        },
+        "timeout_ms": {
+          "default": 120000,
+          "description": "Time limit in milliseconds for the command to reach its terminal state.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "head_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "node_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "head_commit"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "changes_state": false,
+    "description": "Read the committed image graph. Inputs are in saved order. The last Layer input is foreground.",
+    "method": "nodes.graph",
+    "params_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "timeout_ms": {
+          "default": 120000,
+          "description": "Time limit in milliseconds for the command to reach its terminal state.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "edges": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "from_node": {
+                "type": "string"
+              },
+              "from_port": {
+                "type": "string"
+              },
+              "to_node": {
+                "type": "string"
+              },
+              "to_port": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from_node",
+              "from_port",
+              "to_node",
+              "to_port"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "element_id": {
+          "type": "integer"
+        },
+        "head_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "image_id": {
+          "type": "integer"
+        },
+        "nodes": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "deletion_protected": {
+                "type": "boolean"
+              },
+              "detached": {
+                "type": "boolean"
+              },
+              "inputs": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "mix": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "mode": {
+                "enum": [
+                  "normal",
+                  "color",
+                  "luminosity",
+                  "multiply",
+                  "add",
+                  "screen",
+                  "soft_light",
+                  "difference"
+                ],
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "node_id": {
+                "type": "string"
+              },
+              "outputs": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "type": {
+                "type": "string"
+              },
+              "visible": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "node_id",
+              "type",
+              "name",
+              "inputs",
+              "outputs"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "version_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "element_id",
+        "image_id",
+        "version_id",
+        "head_commit",
+        "nodes",
+        "edges"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "changes_state": true,
+    "description": "Insert on one live edge. Return the last new Grade as node_id.",
+    "method": "nodes.insert",
+    "params_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "serial",
+            "parallel",
+            "layer"
+          ],
+          "type": "string"
+        },
+        "edge": {
+          "additionalProperties": false,
+          "properties": {
+            "from_node": {
+              "type": "string"
+            },
+            "from_port": {
+              "type": "string"
+            },
+            "to_node": {
+              "type": "string"
+            },
+            "to_port": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "from_node",
+            "from_port",
+            "to_node",
+            "to_port"
+          ],
+          "type": "object"
+        },
+        "note": {
+          "type": "string"
+        },
+        "timeout_ms": {
+          "default": 120000,
+          "description": "Time limit in milliseconds for the command to reach its terminal state.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "action",
+        "edge"
+      ],
+      "type": "object"
+    },
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "head_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "node_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "head_commit"
+      ],
+      "type": "object"
+    }
+  },
+  {
     "changes_state": false,
     "description": "Returns the Color Grades of the open image with their visibility: first the Color Grades on the image path from Develop to the display transform, in that order, then the detached Color Grades in document order.",
     "method": "nodes.list",
@@ -4132,13 +5909,349 @@
   },
   {
     "changes_state": true,
-    "description": "Shows or hides one Color Grade, like the visibility button of its Mask Group: one history commit (Show Color Grade or Hide Color Grade). A hidden Color Grade keeps its parameters and Masks, and the render skips it in the preview and the export. A value equal to the current one makes no commit and succeeds. Answers after the commit and its rendered frame with the new state of the Color Grade. When the frame of the commit fails to render, the commit stays and the error data has 'reason' and 'head_commit'; editor.undo reverts it.",
+    "description": "Move a Grade to another Grade's position in the same serial segment.",
+    "method": "nodes.move",
+    "params_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "node_id": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "target_id": {
+          "type": "string"
+        },
+        "timeout_ms": {
+          "default": 120000,
+          "description": "Time limit in milliseconds for the command to reach its terminal state.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "target_id",
+        "node_id"
+      ],
+      "type": "object"
+    },
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "head_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "node_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "head_commit"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "changes_state": true,
+    "description": "Remove a detached Grade or bridge its two serial neighbors.",
+    "method": "nodes.remove",
+    "params_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "node_id": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "timeout_ms": {
+          "default": 120000,
+          "description": "Time limit in milliseconds for the command to reach its terminal state.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "node_id"
+      ],
+      "type": "object"
+    },
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "head_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "node_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "head_commit"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "changes_state": true,
+    "description": "Rename one Grade.",
+    "method": "nodes.rename",
+    "params_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "node_id": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "timeout_ms": {
+          "default": 120000,
+          "description": "Time limit in milliseconds for the command to reach its terminal state.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "node_id"
+      ],
+      "type": "object"
+    },
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "head_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "node_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "head_commit"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "changes_state": true,
+    "description": "Replace exact bindings in one edit. The final graph must be complete.",
+    "method": "nodes.rewire",
+    "params_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "connect": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "from_node": {
+                "type": "string"
+              },
+              "from_port": {
+                "type": "string"
+              },
+              "to_node": {
+                "type": "string"
+              },
+              "to_port": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from_node",
+              "from_port",
+              "to_node",
+              "to_port"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "disconnect": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "from_node": {
+                "type": "string"
+              },
+              "from_port": {
+                "type": "string"
+              },
+              "to_node": {
+                "type": "string"
+              },
+              "to_port": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from_node",
+              "from_port",
+              "to_node",
+              "to_port"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "note": {
+          "type": "string"
+        },
+        "timeout_ms": {
+          "default": 120000,
+          "description": "Time limit in milliseconds for the command to reach its terminal state.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "disconnect",
+        "connect"
+      ],
+      "type": "object"
+    },
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "head_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "node_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "head_commit"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "changes_state": true,
+    "description": "Set the Grade contribution from 0 to 1.",
+    "method": "nodes.set_mix",
+    "params_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "mix": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "node_id": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "timeout_ms": {
+          "default": 120000,
+          "description": "Time limit in milliseconds for the command to reach its terminal state.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "mix",
+        "node_id"
+      ],
+      "type": "object"
+    },
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "head_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "node_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "head_commit"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "changes_state": true,
+    "description": "Set deletion protection on a Grade.",
+    "method": "nodes.set_protection",
+    "params_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "deletion_protected": {
+          "type": "boolean"
+        },
+        "node_id": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "timeout_ms": {
+          "default": 120000,
+          "description": "Time limit in milliseconds for the command to reach its terminal state.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "deletion_protected",
+        "node_id"
+      ],
+      "type": "object"
+    },
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "head_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "node_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "head_commit"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "changes_state": true,
+    "description": "Show or hide one Grade. The same value adds no commit. A frame failure includes the committed head.",
     "method": "nodes.set_visibility",
     "params_schema": {
       "additionalProperties": false,
       "properties": {
         "node_id": {
-          "description": "Id of a Color Grade (nodes.list).",
+          "type": "string"
+        },
+        "note": {
           "type": "string"
         },
         "timeout_ms": {
@@ -4148,17 +6261,17 @@
           "type": "integer"
         },
         "visible": {
-          "description": "true shows the Color Grade; false hides it.",
           "type": "boolean"
         }
       },
       "required": [
-        "node_id",
-        "visible"
+        "visible",
+        "node_id"
       ],
       "type": "object"
     },
     "result_schema": {
+      "additionalProperties": false,
       "properties": {
         "backbone_index": {
           "description": "Position among the Color Grades on the image path from Develop to the display transform, from 0 at the Develop side; null for a Color Grade off that path.",
@@ -4174,6 +6287,12 @@
         "detached": {
           "description": "True when the Color Grade has no scene-image edge: it stays in the document outside the render.",
           "type": "boolean"
+        },
+        "head_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "hidden": {
           "description": "True when the Color Grade is hidden: the render skips it, and its parameters and Masks stay in the document.",
@@ -4200,7 +6319,8 @@
         "detached",
         "deletion_protected",
         "mask_count",
-        "backbone_index"
+        "backbone_index",
+        "head_commit"
       ],
       "type": "object"
     }
@@ -4942,7 +7062,7 @@
   },
   {
     "changes_state": false,
-    "description": "Renders the open image with the current edits and writes <file_stem>_current.png into out_dir. With compare 'root' (the default), it also renders the image as imported (the root) and writes <file_stem>_root.png; with compare 'none', it renders and writes only the current file. file_stem defaults to the photo file name without its extension. The long edge of each file is long_edge pixels at most. 'region' (x, y, w, h in 0..1 of the cropped image) renders only that part. The files must not exist: the command creates new files and does not replace existing ones. Answers -32005 while the editor renders another image job, for example an open comparison; that job continues.",
+    "description": "Renders the open image with the current edits and writes <file_stem>_current.png into out_dir. With compare 'root' (the default), it also renders the image as imported (the root) and writes <file_stem>_root.png; with compare 'none', it renders and writes only the current file. file_stem defaults to the photo file name without its extension. The long edge of each file is long_edge pixels at most. 'region' (x, y, w, h in 0..1 of the cropped image) renders only that part. The files must not exist: the command creates new files and does not replace existing ones. Answers -32005 while the editor renders another image job, for example an open comparison. The optional mask object selects final Grade coverage or one mask_id. It writes grayscale or a 50% red overlay. With mask, compare defaults to none. An explicit root remains the imported photo.",
     "method": "render.preview",
     "params_schema": {
       "additionalProperties": false,
@@ -4965,6 +7085,29 @@
           "maximum": 4096,
           "minimum": 16,
           "type": "integer"
+        },
+        "mask": {
+          "additionalProperties": false,
+          "properties": {
+            "mask_id": {
+              "type": "string"
+            },
+            "mode": {
+              "enum": [
+                "mask",
+                "overlay"
+              ],
+              "type": "string"
+            },
+            "node_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "node_id",
+            "mode"
+          ],
+          "type": "object"
         },
         "out_dir": {
           "description": "Folder of the PNG files.",

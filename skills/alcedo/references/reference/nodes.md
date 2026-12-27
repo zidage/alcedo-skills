@@ -1,7 +1,7 @@
 # Node commands
 
-See [Concepts](../concepts.md#color-grades). Both node commands work on the open photo and on
-its Color Grades: the nodes that hold the color adjustments and the Masks of one Mask Group.
+See [Concepts](../concepts.md#color-grades). Use `nodes.graph` for connections and `nodes.list` for Grade flags.
+See also [Mixers](mixers.md) and [Masks](masks.md).
 
 ## `nodes.list`
 
@@ -28,8 +28,8 @@ No parameters other than `timeout_ms`.
 | `color_grades[].node_id` | string | yes | Id of the Color Grade node. |
 <!-- END GENERATED: nodes.list -->
 
-The list starts with the Color Grades on the image path, from the Develop side to the display
-transform; `backbone_index` counts them from 0. The detached Color Grades follow in document
+Connected Grades appear before detached Grades. Producers precede readers.
+Use `backbone_index` only for list order. Read `nodes.graph` for branches and port order. The detached Color Grades follow in document
 order with `backbone_index` null.
 
 **Errors**
@@ -51,14 +51,15 @@ alcedo-cli --json call nodes.list
 <!-- BEGIN GENERATED: nodes.set_visibility -->
 Changes state: yes. In a GUI session it needs agent control (`control.acquire`).
 
-Shows or hides one Color Grade, like the visibility button of its Mask Group: one history commit (Show Color Grade or Hide Color Grade). A hidden Color Grade keeps its parameters and Masks, and the render skips it in the preview and the export. A value equal to the current one makes no commit and succeeds. Answers after the commit and its rendered frame with the new state of the Color Grade. When the frame of the commit fails to render, the commit stays and the error data has 'reason' and 'head_commit'; editor.undo reverts it.
+Show or hide one Grade. The same value adds no commit. A frame failure includes the committed head.
 
 **Parameters**
 
 | Name | Type | Required | Default | Notes |
 | --- | --- | --- | --- | --- |
-| `node_id` | string | yes |  | Id of a Color Grade (nodes.list). |
-| `visible` | boolean | yes |  | true shows the Color Grade; false hides it. |
+| `node_id` | string | yes |  |  |
+| `note` | string | no |  |  |
+| `visible` | boolean | yes |  |  |
 
 **Result**
 
@@ -67,6 +68,7 @@ Shows or hides one Color Grade, like the visibility button of its Mask Group: on
 | `backbone_index` | integer or null | yes | Position among the Color Grades on the image path from Develop to the display transform, from 0 at the Develop side; null for a Color Grade off that path. |
 | `deletion_protected` | boolean | yes | True when the Color Grade is locked against deletion. |
 | `detached` | boolean | yes | True when the Color Grade has no scene-image edge: it stays in the document outside the render. |
+| `head_commit` | string or null | yes |  |
 | `hidden` | boolean | yes | True when the Color Grade is hidden: the render skips it, and its parameters and Masks stay in the document. |
 | `mask_count` | integer | yes | at least 0. Number of Masks of the Color Grade. |
 | `name` | string | yes | Name of the Color Grade, as the editor shows it. |
@@ -90,10 +92,10 @@ alcedo-cli --json call nodes.set_visibility '{"node_id":"grade.3f9c2a7e-41d6-4b0
 ```
 
 ```json
-{"backbone_index":1,"deletion_protected":false,"detached":false,"hidden":true,"mask_count":0,"name":"Color Grade 2","node_id":"grade.3f9c2a7e-41d6-4b0e-9a55-0c8e2f6b1d47"}
+{"backbone_index":1,"deletion_protected":false,"detached":false,"hidden":true,"mask_count":0,"name":"Color Grade 2","node_id":"grade.3f9c2a7e-41d6-4b0e-9a55-0c8e2f6b1d47","head_commit":"c278243e9dabb525190b1c8bdb4b494d"}
 ```
 
-## Parameters
+## Grade list and visibility fields
 
 | Name | Meaning |
 | --- | --- |
@@ -106,3 +108,305 @@ alcedo-cli --json call nodes.set_visibility '{"node_id":"grade.3f9c2a7e-41d6-4b0
 | `backbone_index` | Position of the Color Grade on the image path, from 0 at the Develop side; null for a detached Color Grade. |
 | `deletion_protected` | The Color Grade is locked against deletion. |
 | `mask_count` | Number of Masks of the Color Grade. |
+
+## Recover a write
+
+Check `session.describe` for these commands before use. Open a photo and acquire control in a GUI
+session. Use IDs from the current image and Version. A successful change adds one history entry.
+A setter that leaves the value unchanged can keep the same head.
+
+- For `-32602`, inspect `error.data.pointer` and correct the parameter. For `-32002`, read the
+  owner reason and check the graph or mask list. A refusal leaves the head unchanged.
+- For `-32003`, obtain GUI control. If the user revoked control (`-32004`), stop.
+- A frame can fail **after** the write. Check `error.data.head_commit` and `error.data.reason`.
+  Never repeat a committed write. Use `editor.undo` only when the change should be reversed.
+- If the reply is lost, read `editor.history`, `nodes.graph`, `masks.list` and `editor.get` first.
+  Check the image, Version, head, note and affected IDs before another write.
+- Copy and Paste require a serial graph. Leave Mixer groups intact if transfer fails.
+  Check `skipped_ai_masks` for photo-specific AI exclusions.
+
+The examples below use illustrative IDs. Replace each ID and port with values from this session.
+
+## `nodes.graph`
+
+<!-- BEGIN GENERATED: nodes.graph -->
+Changes state: no.
+
+Read the committed image graph. Inputs are in saved order. The last Layer input is foreground.
+
+**Parameters**
+
+No parameters other than `timeout_ms`.
+
+**Result**
+
+| Field | Type | Always | Notes |
+| --- | --- | --- | --- |
+| `edges` | array of object | yes |  |
+| `edges[].from_node` | string | yes |  |
+| `edges[].from_port` | string | yes |  |
+| `edges[].to_node` | string | yes |  |
+| `edges[].to_port` | string | yes |  |
+| `element_id` | integer | yes |  |
+| `head_commit` | string or null | yes |  |
+| `image_id` | integer | yes |  |
+| `nodes` | array of object | yes |  |
+| `nodes[].deletion_protected` | boolean | no |  |
+| `nodes[].detached` | boolean | no |  |
+| `nodes[].inputs` | array of string | yes |  |
+| `nodes[].mix` | number | no | 0 to 1. |
+| `nodes[].mode` | `normal` \| `color` \| `luminosity` \| `multiply` \| `add` \| `screen` \| `soft_light` \| `difference` | no |  |
+| `nodes[].name` | string | yes |  |
+| `nodes[].node_id` | string | yes |  |
+| `nodes[].outputs` | array of string | yes |  |
+| `nodes[].type` | string | yes |  |
+| `nodes[].visible` | boolean | no |  |
+| `version_id` | string | yes |  |
+<!-- END GENERATED: nodes.graph -->
+
+Open a photo first. Each shared producer appears once in `nodes`. Follow every entry in `edges` to find all its readers.
+
+```bash
+alcedo-cli --json call nodes.graph '{}'
+```
+
+## `nodes.create`
+
+<!-- BEGIN GENERATED: nodes.create -->
+Changes state: yes. In a GUI session it needs agent control (`control.acquire`).
+
+Create a clean detached Grade. Use nodes.insert for a connected Grade.
+
+**Parameters**
+
+| Name | Type | Required | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `note` | string | no |  |  |
+
+**Result**
+
+| Field | Type | Always | Notes |
+| --- | --- | --- | --- |
+| `head_commit` | string or null | yes |  |
+| `node_id` | string | no |  |
+<!-- END GENERATED: nodes.create -->
+
+A detached Grade has no visible effect until connected. A pending graph draft can block creation.
+
+```bash
+alcedo-cli --json call nodes.create '{}'
+```
+
+## `nodes.insert`
+
+<!-- BEGIN GENERATED: nodes.insert -->
+Changes state: yes. In a GUI session it needs agent control (`control.acquire`).
+
+Insert on one live edge. Return the last new Grade as node_id.
+
+**Parameters**
+
+| Name | Type | Required | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `action` | `serial` \| `parallel` \| `layer` | yes |  |  |
+| `edge` | object | yes |  |  |
+| `edge.from_node` | string | yes |  |  |
+| `edge.from_port` | string | yes |  |  |
+| `edge.to_node` | string | yes |  |  |
+| `edge.to_port` | string | yes |  |  |
+| `note` | string | no |  |  |
+
+**Result**
+
+| Field | Type | Always | Notes |
+| --- | --- | --- | --- |
+| `head_commit` | string or null | yes |  |
+| `node_id` | string | no |  |
+<!-- END GENERATED: nodes.insert -->
+
+Use the four fields of a live edge. A stale edge fails. The returned ID names the new Grade. Read the graph to find the Mixer.
+
+```bash
+alcedo-cli --json call nodes.insert '{"action":"parallel","edge":{"from_node":"grade.primary","from_port":"image","to_node":"drt","to_port":"image"}}'
+```
+
+## `nodes.rewire`
+
+<!-- BEGIN GENERATED: nodes.rewire -->
+Changes state: yes. In a GUI session it needs agent control (`control.acquire`).
+
+Replace exact bindings in one edit. The final graph must be complete.
+
+**Parameters**
+
+| Name | Type | Required | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `connect` | array of object | yes |  |  |
+| `connect[].from_node` | string | yes |  |  |
+| `connect[].from_port` | string | yes |  |  |
+| `connect[].to_node` | string | yes |  |  |
+| `connect[].to_port` | string | yes |  |  |
+| `disconnect` | array of object | yes |  |  |
+| `disconnect[].from_node` | string | yes |  |  |
+| `disconnect[].from_port` | string | yes |  |  |
+| `disconnect[].to_node` | string | yes |  |  |
+| `disconnect[].to_port` | string | yes |  |  |
+| `note` | string | no |  |  |
+
+**Result**
+
+| Field | Type | Always | Notes |
+| --- | --- | --- | --- |
+| `head_commit` | string or null | yes |  |
+| `node_id` | string | no |  |
+<!-- END GENERATED: nodes.rewire -->
+
+Supply both lists in one call. A missing input or cycle invalidates the whole edit.
+
+```bash
+alcedo-cli --json call nodes.rewire '{"disconnect":[{"from_node":"grade.a","from_port":"image","to_node":"drt","to_port":"image"}],"connect":[{"from_node":"grade.b","from_port":"image","to_node":"drt","to_port":"image"}]}'
+```
+
+## `nodes.rename`
+
+<!-- BEGIN GENERATED: nodes.rename -->
+Changes state: yes. In a GUI session it needs agent control (`control.acquire`).
+
+Rename one Grade.
+
+**Parameters**
+
+| Name | Type | Required | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `name` | string | yes |  |  |
+| `node_id` | string | yes |  |  |
+| `note` | string | no |  |  |
+
+**Result**
+
+| Field | Type | Always | Notes |
+| --- | --- | --- | --- |
+| `head_commit` | string or null | yes |  |
+| `node_id` | string | no |  |
+<!-- END GENERATED: nodes.rename -->
+
+A blank name fails.
+
+```bash
+alcedo-cli --json call nodes.rename '{"node_id":"grade.a","name":"Face"}'
+```
+
+## `nodes.set_protection`
+
+<!-- BEGIN GENERATED: nodes.set_protection -->
+Changes state: yes. In a GUI session it needs agent control (`control.acquire`).
+
+Set deletion protection on a Grade.
+
+**Parameters**
+
+| Name | Type | Required | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `deletion_protected` | boolean | yes |  |  |
+| `node_id` | string | yes |  |  |
+| `note` | string | no |  |  |
+
+**Result**
+
+| Field | Type | Always | Notes |
+| --- | --- | --- | --- |
+| `head_commit` | string or null | yes |  |
+| `node_id` | string | no |  |
+<!-- END GENERATED: nodes.set_protection -->
+
+The ID must name a Grade. Protection blocks deletion.
+
+```bash
+alcedo-cli --json call nodes.set_protection '{"node_id":"grade.a","deletion_protected":true}'
+```
+
+## `nodes.set_mix`
+
+<!-- BEGIN GENERATED: nodes.set_mix -->
+Changes state: yes. In a GUI session it needs agent control (`control.acquire`).
+
+Set the Grade contribution from 0 to 1.
+
+**Parameters**
+
+| Name | Type | Required | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `mix` | number | yes |  | 0 to 1. |
+| `node_id` | string | yes |  |  |
+| `note` | string | no |  |  |
+
+**Result**
+
+| Field | Type | Always | Notes |
+| --- | --- | --- | --- |
+| `head_commit` | string or null | yes |  |
+| `node_id` | string | no |  |
+<!-- END GENERATED: nodes.set_mix -->
+
+Use a fraction from 0 to 1. A percentage such as 65 fails.
+
+```bash
+alcedo-cli --json call nodes.set_mix '{"node_id":"grade.a","mix":0.65}'
+```
+
+## `nodes.move`
+
+<!-- BEGIN GENERATED: nodes.move -->
+Changes state: yes. In a GUI session it needs agent control (`control.acquire`).
+
+Move a Grade to another Grade's position in the same serial segment.
+
+**Parameters**
+
+| Name | Type | Required | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `node_id` | string | yes |  |  |
+| `note` | string | no |  |  |
+| `target_id` | string | yes |  |  |
+
+**Result**
+
+| Field | Type | Always | Notes |
+| --- | --- | --- | --- |
+| `head_commit` | string or null | yes |  |
+| `node_id` | string | no |  |
+<!-- END GENERATED: nodes.move -->
+
+Both Grades must belong to the same serial segment. Moving across a Mixer fails.
+
+```bash
+alcedo-cli --json call nodes.move '{"node_id":"grade.a","target_id":"grade.b"}'
+```
+
+## `nodes.remove`
+
+<!-- BEGIN GENERATED: nodes.remove -->
+Changes state: yes. In a GUI session it needs agent control (`control.acquire`).
+
+Remove a detached Grade or bridge its two serial neighbors.
+
+**Parameters**
+
+| Name | Type | Required | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `node_id` | string | yes |  |  |
+| `note` | string | no |  |  |
+
+**Result**
+
+| Field | Type | Always | Notes |
+| --- | --- | --- | --- |
+| `head_commit` | string or null | yes |  |
+| `node_id` | string | no |  |
+<!-- END GENERATED: nodes.remove -->
+
+Protection or a connection that cannot be bridged prevents deletion.
+
+```bash
+alcedo-cli --json call nodes.remove '{"node_id":"grade.a"}'
+```

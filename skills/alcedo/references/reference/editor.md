@@ -154,6 +154,7 @@ Returns the UI values of the open image: the values that the editor panels show,
 | Name | Type | Required | Default | Notes |
 | --- | --- | --- | --- | --- |
 | `fields` | array of string | no |  |  |
+| `node_id` | string | no |  | Explicit Grade ID from nodes.graph. Only fields of that Grade are valid. Selection is unchanged. |
 
 **Result**
 
@@ -162,9 +163,14 @@ Returns the UI values of the open image: the values that the editor panels show,
 | `element_id` | integer | yes |  |
 | `head_commit` | string or null | yes | Hex hash of the head commit; null at the root. |
 | `image_id` | integer | yes |  |
+| `node_id` | string | no | Explicit Grade ID from nodes.graph. Only fields of that Grade are valid. Selection is unchanged. |
 | `state` | string | yes |  |
 | `values` | object | yes |  |
 <!-- END GENERATED: editor.get -->
+
+If you specify `node_id`, the ID must name a Color Grade and the Grade must own every requested field.
+An unknown Grade or a field of Develop or Post fails with `-32602`. Selection stays unchanged.
+See the [portrait example](../workflows.md#light-a-face-on-one-grade).
 
 **Errors**
 
@@ -195,6 +201,7 @@ Sets one field of the open image to a UI value, like releasing a panel control: 
 | Name | Type | Required | Default | Notes |
 | --- | --- | --- | --- | --- |
 | `field` | string | yes |  |  |
+| `node_id` | string | no |  | Explicit Grade ID from nodes.graph. Only fields of that Grade are valid. Selection is unchanged. |
 | `note` | string | no |  | A note for the commits of this call. The History panel shows it with the author agent. |
 | `value` | number or object | yes |  | The UI value: a number for a scalar field, an object for an object or Model field. editor.catalog gives the range, the properties, and the Model shape. |
 
@@ -204,9 +211,14 @@ Sets one field of the open image to a UI value, like releasing a panel control: 
 | --- | --- | --- | --- |
 | `field` | string | yes |  |
 | `head_commit` | string or null | yes | Hex hash of the head commit; null at the root. |
+| `node_id` | string | no | Explicit Grade ID from nodes.graph. Only fields of that Grade are valid. Selection is unchanged. |
 | `value` | number or object or null | yes |  |
 | `values` | object | yes |  |
 <!-- END GENERATED: editor.set -->
+
+If you specify `node_id`, the ID must name a Color Grade and the Grade must own every requested field.
+An unknown Grade or a field of Develop or Post fails with `-32602`. Selection stays unchanged.
+See the [portrait example](../workflows.md#light-a-face-on-one-grade).
 
 `values` has each field that the call wrote. It is one field, except for a write of `odt` that
 changes the method: method `film_print` turns on `film_grain` at 100 when it is 0, and another

@@ -592,3 +592,54 @@ The AltRaw window serves the session `gui` (see
    ```
 
 Do not call `session stop` on the `gui` session: it closes the application.
+
+## Light a face on one Grade
+
+Use a photo with the full uncropped frame and no rotation or flip for this example.
+Run the commands in Bash with `jq`. Set `CLI` to the executable and `SESSION` to the open session.
+In a GUI session, acquire control first. Choose a new output folder in a writable location.
+
+```bash
+set -euo pipefail
+call() { "$CLI" --session "$SESSION" --json call "$@"; }
+out=$(mktemp -d)
+preview=$(jq -nc --arg dir "$out" '{out_dir:$dir,long_edge:1200,compare:"none",file_stem:"portrait"}')
+call render.preview "$preview" | jq .current
+```
+
+Open the returned PNG at its actual size. Suppose it is 800 by 1200 pixels.
+The face center is at (360, 420). Divide by the width and height to get (0.45, 0.35).
+For radii of 96 and 128 pixels, divide both by 800 to get 0.12 and 0.16.
+Use the measured values for your photo. Exclude any viewer borders.
+For a region on an unrotated, uncropped photo, map normalized preview coordinates (u, v)
+to (region.x + u × region.w, region.y + v × region.h). For a transformed view, first reverse
+the crop, rotation and flips into the uncropped reference. Stop if the mapping is uncertain.
+
+Find the input edge of the display transform. Insert a clean serial Grade so the mask affects only the new exposure.
+
+```bash
+graph=$(call nodes.graph)
+edge=$(jq -ce '. as $g | .nodes[] | select(.type=="alcedo.node.drt") | .node_id as $id |
+  $g.edges[] | select(.to_node==$id and .to_port=="image")' <<<"$graph")
+grade=$(call nodes.insert "$(jq -nc --argjson edge "$edge" '{action:"serial",edge:$edge}')" | jq -er .node_id)
+mask=$(call masks.add "$(jq -nc --arg g "$grade" '{node_id:$g,kind:"radial",geometry:{
+  center:{x:0.45,y:0.35},radius_x:0.12,radius_y:0.16,rotation:0,inner_feather:0.02,outer_feather:0.03}}')" | jq -er .mask_id)
+call render.preview "$(jq -c --arg g "$grade" --arg m "$mask" '.file_stem="face" |
+  .mask={node_id:$g,mask_id:$m,mode:"overlay"}' <<<"$preview")" | jq .current
+```
+
+Open the overlay. Check that the red area covers the face and fades before the background.
+If needed, correct the complete geometry with `masks.update` and inspect a new overlay.
+Read the current exposure. Increase it by 0.4 EV only if the face needs more light.
+
+```bash
+read_grade=$(jq -nc --arg g "$grade" '{node_id:$g,fields:["exposure"]}')
+ev=$(call editor.get "$read_grade" | jq -er .values.exposure)
+call editor.set "$(jq -nc --arg g "$grade" --argjson ev "$ev" '{node_id:$g,field:"exposure",value:($ev+0.4),note:"Light the face"}')"
+call editor.get "$read_grade"
+call masks.list "$(jq -nc --arg g "$grade" '{node_id:$g}')"
+call render.preview "$(jq -c '.file_stem="result"' <<<"$preview")" | jq .current
+```
+
+Compare the result with the first PNG. Check the face and an unmasked area.
+If a reply is lost, [check the saved change](reference/nodes.md#recover-a-write) before continuing.
