@@ -122,8 +122,9 @@ A setter that leaves the value unchanged can keep the same head.
   Never repeat a committed write. Use `editor.undo` only when the change should be reversed.
 - If the reply is lost, read `editor.history`, `nodes.graph`, `masks.list` and `editor.get` first.
   Check the image, Version, head, note and affected IDs before another write.
-- Copy and Paste require a serial graph. Leave Mixer groups intact if transfer fails.
-  Check `skipped_ai_masks` for photo-specific AI exclusions.
+- Use `nodes.duplicate` for an independent Grade on the same photo. To capture an entire
+  Mixer graph, check [adjustments.items](adjustments.md#adjustmentsitems) first. Keep the
+  existing connections intact if a transfer fails.
 
 The examples below use illustrative IDs. Replace each ID and port with values from this session.
 
@@ -196,6 +197,41 @@ A detached Grade has no visible effect until connected. A pending graph draft ca
 ```bash
 alcedo-cli --json call nodes.create '{}'
 ```
+
+## `nodes.duplicate`
+
+<!-- BEGIN GENERATED: nodes.duplicate -->
+Changes state: yes. In a GUI session it needs agent control (`control.acquire`).
+
+Duplicate one Grade on this photo with its adjustments and masks. Return the new detached Grade ID. Existing connections stay unchanged.
+
+**Parameters**
+
+| Name | Type | Required | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `node_id` | string | yes |  |  |
+| `note` | string | no |  |  |
+
+**Result**
+
+| Field | Type | Always | Notes |
+| --- | --- | --- | --- |
+| `head_commit` | string or null | yes |  |
+| `node_id` | string | no |  |
+<!-- END GENERATED: nodes.duplicate -->
+
+Use the ID of one Color Grade from `nodes.graph`. A connected or detached Grade can be copied.
+The new Grade gets the next automatic name and is unlocked. It keeps visibility, Mix, adjustments,
+mask order, protection on individual masks and the expression. The masks have new IDs. Read them
+with `masks.list` on the returned `node_id`. Brush and AI masks keep their source on this photo.
+
+```bash
+alcedo-cli --json call nodes.duplicate '{"node_id":"grade.primary","note":"Try a second sky adjustment"}'
+```
+
+The copy starts detached, so the preview stays the same. Connect it with `nodes.rewire` when
+ready. One Undo removes the copy immediately after duplication. A missing ID, a Mixer or an
+endpoint fails at `/node_id`. Finish an incomplete connection before duplicating a Grade.
 
 ## `nodes.insert`
 

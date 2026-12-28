@@ -20,7 +20,7 @@ written by hand. Every command also accepts
 | [Tasks](tasks.md) | `tasks.list`, `tasks.wait`, `tasks.cancel` |
 | [Editor](editor.md) | `editor.open`, `editor.close`, `editor.catalog`, `editor.get`, `editor.set`, `editor.batch_set`, `editor.undo`, `editor.redo`, `editor.history`, `editor.actions` |
 | [Render](render.md) | `render.preview` |
-| [Nodes](nodes.md) | `nodes.list`, `nodes.set_visibility`, `nodes.graph`, `nodes.create`, `nodes.insert`, `nodes.rewire`, `nodes.rename`, `nodes.set_protection`, `nodes.set_mix`, `nodes.move`, `nodes.remove` |
+| [Nodes](nodes.md) | `nodes.list`, `nodes.set_visibility`, `nodes.graph`, `nodes.create`, `nodes.duplicate`, `nodes.insert`, `nodes.rewire`, `nodes.rename`, `nodes.set_protection`, `nodes.set_mix`, `nodes.move`, `nodes.remove` |
 | [Mixers](mixers.md) | `mixers.add_input`, `mixers.reconnect`, `mixers.remove_input`, `mixers.reorder`, `mixers.convert`, `mixers.set_mode`, `mixers.remove` |
 | [Masks](masks.md) | `masks.list`, `masks.add`, `masks.update`, `masks.set_operation`, `masks.move`, `masks.remove` |
 | [Versions](versions.md) | `versions.list`, `versions.create`, `versions.branch`, `versions.checkout`, `versions.rename`, `versions.remove` |

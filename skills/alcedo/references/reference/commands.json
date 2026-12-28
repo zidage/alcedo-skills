@@ -1,7 +1,7 @@
 [
   {
     "changes_state": false,
-    "description": "Copies adjustments of a photo, like Copy Adjustments: builds a package from the chosen items of a Version (the active Version without 'version_id') and returns its 'package_id' for adjustments.paste. Without 'items' every available item is copied, also crop_rotate and color_temp. An entry of 'items' names a node (adjustments.items) and one 'item' of it; an entry without 'item' copies every available item of the node. The package expires on project change or session end. Later edits of the photo do not change it.",
+    "description": "Copies adjustments of a photo, like Copy Adjustments: builds a package from the chosen items of a Version (the active Version without 'version_id') and returns its 'package_id' for adjustments.paste. Without 'items' every available item is copied, also crop_rotate and color_temp. An entry of 'items' names a node (adjustments.items) and one 'item' of it; an entry without 'item' copies every available item of the node. The package expires on project change or session end. Later edits of the photo do not change it. For Mixer graphs set whole_graph to true and omit items. This captures every connection and ordered input in the open project. Whole-graph Paste is unavailable.",
     "method": "adjustments.copy",
     "params_schema": {
       "additionalProperties": false,
@@ -55,6 +55,10 @@
         "version_id": {
           "description": "Hex id of a Version (adjustments.items); the active Version without it.",
           "type": "string"
+        },
+        "whole_graph": {
+          "description": "Capture all Grades and Mixers. Omit items.",
+          "type": "boolean"
         }
       },
       "required": [
@@ -66,6 +70,9 @@
       "properties": {
         "element_id": {
           "type": "integer"
+        },
+        "fingerprint": {
+          "type": "string"
         },
         "items": {
           "items": {
@@ -131,10 +138,15 @@
         },
         "version_name": {
           "type": "string"
+        },
+        "whole_graph": {
+          "type": "boolean"
         }
       },
       "required": [
         "package_id",
+        "whole_graph",
+        "fingerprint",
         "element_id",
         "version_id",
         "version_name",
@@ -146,7 +158,7 @@
   },
   {
     "changes_state": false,
-    "description": "Lists the Versions of a photo and the items of one Version that adjustments.copy can copy, like the Copy Adjustments dialog: the Develop node (raw_decode, color_temp, lens_calib, crop_rotate), each Color Grade (enabled, mix, each adjustment, masks), and the DRT/Post node (drt and each post adjustment). An item with 'available' false has nothing to copy (a Color Grade without Masks).",
+    "description": "Lists the Versions of a photo and the items of one Version that adjustments.copy can copy, like the Copy Adjustments dialog: the Develop node (raw_decode, color_temp, lens_calib, crop_rotate), each Color Grade (enabled, mix, each adjustment, masks), and the DRT/Post node (drt and each post adjustment). An item with 'available' false has nothing to copy (a Color Grade without Masks). Check support before copying. Serial selections omit detached Grades. Whole graphs include detached Grades and Mixers. AI masks are excluded. An expression that needs one blocks whole-graph copy.",
     "method": "adjustments.items",
     "params_schema": {
       "additionalProperties": false,
@@ -182,6 +194,9 @@
           "items": {
             "properties": {
               "default_grade": {
+                "type": "boolean"
+              },
+              "detached": {
                 "type": "boolean"
               },
               "items": {
@@ -240,6 +255,52 @@
           },
           "type": "array"
         },
+        "support": {
+          "properties": {
+            "graph_error": {
+              "type": "string"
+            },
+            "serial_items": {
+              "type": "boolean"
+            },
+            "skipped_ai_masks": {
+              "items": {
+                "properties": {
+                  "mask_id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "node_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "node_id",
+                  "mask_id",
+                  "name"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "whole_graph": {
+              "type": "boolean"
+            },
+            "whole_graph_paste": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "serial_items",
+            "whole_graph",
+            "whole_graph_paste",
+            "graph_error",
+            "skipped_ai_masks"
+          ],
+          "type": "object"
+        },
         "version_id": {
           "type": "string"
         },
@@ -274,7 +335,8 @@
         "version_id",
         "version_name",
         "versions",
-        "nodes"
+        "nodes",
+        "support"
       ],
       "type": "object"
     }
@@ -5682,6 +5744,50 @@
           "type": "integer"
         }
       },
+      "type": "object"
+    },
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "head_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "node_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "head_commit"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "changes_state": true,
+    "description": "Duplicate one Grade on this photo with its adjustments and masks. Return the new detached Grade ID. Existing connections stay unchanged.",
+    "method": "nodes.duplicate",
+    "params_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "node_id": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "timeout_ms": {
+          "default": 120000,
+          "description": "Time limit in milliseconds for the command to reach its terminal state.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "node_id"
+      ],
       "type": "object"
     },
     "result_schema": {

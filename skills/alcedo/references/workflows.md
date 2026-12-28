@@ -433,6 +433,8 @@ Each photo gets one new Version with one commit, not one commit per field.
    alcedo-cli --json call adjustments.items '{"element_id":1}'
    ```
 
+   This workflow requires `support.serial_items`. For a Mixer graph, check
+   [whole-graph support](reference/adjustments.md#adjustmentscopy) before copying.
    The Color Grade node (`grade.primary`) holds the tone and color adjustments. The Develop
    node holds `crop_rotate` and `color_temp`, which usually suit only the source photo.
 
