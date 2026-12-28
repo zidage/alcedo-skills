@@ -1,7 +1,7 @@
 [
   {
     "changes_state": false,
-    "description": "Copies adjustments of a photo, like Copy Adjustments: builds a package from the chosen items of a Version (the active Version without 'version_id') and returns its 'package_id' for adjustments.paste. Without 'items' every available item is copied, also crop_rotate and color_temp. An entry of 'items' names a node (adjustments.items) and one 'item' of it; an entry without 'item' copies every available item of the node. The package expires on project change or session end. Later edits of the photo do not change it. For Mixer graphs set whole_graph to true and omit items. This captures every connection and ordered input in the open project. Whole-graph Paste is unavailable.",
+    "description": "Copies adjustments of a photo, like Copy Adjustments: builds a package from the chosen items of a Version (the active Version without 'version_id') and returns its 'package_id' for adjustments.paste. Without 'items' every available item is copied, also crop_rotate and color_temp. An entry of 'items' names a node (adjustments.items) and one 'item' of it; an entry without 'item' copies every available item of the node. The package expires on project change or session end. Later edits of the photo do not change it. For Mixer graphs set whole_graph to true and omit items. This captures every connection and ordered input in the open project. Use adjustments.paste in this project.",
     "method": "adjustments.copy",
     "params_schema": {
       "additionalProperties": false,
@@ -343,7 +343,7 @@
   },
   {
     "changes_state": true,
-    "description": "Pastes a package of adjustments.copy onto photos, like Paste Adjustments: each photo gets one new Version (named 'version_name', or Pasted Adjustments) with one commit by the agent. Without 'element_ids' the photos selected in the library (GUI host only). The photo open in the editor pastes first through the editor; 'editor' reports it. The other photos paste in a background task: wait for 'task_id' with tasks.wait; its 'result' lists the pasted photos and each failed photo with the reason. Busy while another Paste or an editor save runs.",
+    "description": "Pastes a package of adjustments.copy onto photos, like Paste Adjustments: each photo gets one new Version (named 'version_name', or Pasted Adjustments) with one commit by the agent. Without 'element_ids' the photos selected in the library (GUI host only). The photo open in the editor pastes first through the editor; 'editor' reports it. The other photos paste in a background task: wait for 'task_id' with tasks.wait; its 'result' lists the pasted photos and each failed photo with the reason. Busy while another Paste or an editor save runs. A whole graph replaces the Grades and Mixers in the new Version only. Read nodes.graph and masks.list for the new IDs. It keeps the target camera profile and as-shot values. Brush masks require their project assets. A serial package cannot paste onto an active Mixer graph.",
     "method": "adjustments.paste",
     "params_schema": {
       "additionalProperties": false,

@@ -77,7 +77,7 @@ alcedo-cli --json call adjustments.items '{"element_id":1}'
 ```
 
 ```json
-{"element_id":1,"support":{"serial_items":true,"whole_graph":true,"whole_graph_paste":false,"graph_error":"","skipped_ai_masks":[]},"nodes":[{"default_grade":false,"items":[{"available":true,"item":"raw_decode","name":"RAW Decode","section":"raw","value":"default, highlights On"},{"available":true,"item":"color_temp","name":"White Balance","section":"raw","value":"As Shot"},{"available":true,"item":"lens_calib","name":"Lens Correction","section":"raw","value":"Off"},{"available":true,"item":"crop_rotate","name":"Crop and Rotate","section":"geometry","value":"0.0 deg"}],"kind":"develop","name":"RAW and Geometry","node_id":"develop"},{"default_grade":true,"items":[{"available":true,"item":"enabled","name":"Enabled","section":"node","value":"On"},{"available":true,"item":"mix","name":"Mix","section":"node","value":"1.00"},{"adjustment_id":"grade.primary.exposure","available":true,"item":"adjustment","name":"Exposure","section":"tone","type":"alcedo.adjustment.exposure","value":"0.80"},{"adjustment_id":"grade.primary.contrast","available":true,"item":"adjustment","name":"Contrast","section":"tone","type":"alcedo.adjustment.contrast","value":"14.00"},{"adjustment_id":"grade.primary.saturation","available":true,"item":"adjustment","name":"Saturation","section":"look","type":"alcedo.adjustment.saturation","value":"1.30"},{"available":false,"item":"masks","name":"Masks","section":"masks","value":""}],"kind":"color_grade","name":"Color Grade 1","node_id":"grade.primary"},{"default_grade":false,"items":[{"available":true,"item":"drt","name":"Display Transform","section":"display_transform","value":"ALDRT"},{"adjustment_id":"drt.film_grain","available":true,"item":"adjustment","name":"Film Grain","section":"look","type":"alcedo.adjustment.film_grain","value":"0.00"}],"kind":"drt_post","name":"DRT and Post Processing","node_id":"drt"}],"version_id":"a1ebc1faf50c6a99480f50479f44c617","version_name":"Default","versions":[{"active":true,"name":"Default","version_id":"a1ebc1faf50c6a99480f50479f44c617"}]}
+{"element_id":1,"support":{"serial_items":true,"whole_graph":true,"whole_graph_paste":true,"graph_error":"","skipped_ai_masks":[]},"nodes":[{"default_grade":false,"items":[{"available":true,"item":"raw_decode","name":"RAW Decode","section":"raw","value":"default, highlights On"},{"available":true,"item":"color_temp","name":"White Balance","section":"raw","value":"As Shot"},{"available":true,"item":"lens_calib","name":"Lens Correction","section":"raw","value":"Off"},{"available":true,"item":"crop_rotate","name":"Crop and Rotate","section":"geometry","value":"0.0 deg"}],"kind":"develop","name":"RAW and Geometry","node_id":"develop"},{"default_grade":true,"items":[{"available":true,"item":"enabled","name":"Enabled","section":"node","value":"On"},{"available":true,"item":"mix","name":"Mix","section":"node","value":"1.00"},{"adjustment_id":"grade.primary.exposure","available":true,"item":"adjustment","name":"Exposure","section":"tone","type":"alcedo.adjustment.exposure","value":"0.80"},{"adjustment_id":"grade.primary.contrast","available":true,"item":"adjustment","name":"Contrast","section":"tone","type":"alcedo.adjustment.contrast","value":"14.00"},{"adjustment_id":"grade.primary.saturation","available":true,"item":"adjustment","name":"Saturation","section":"look","type":"alcedo.adjustment.saturation","value":"1.30"},{"available":false,"item":"masks","name":"Masks","section":"masks","value":""}],"kind":"color_grade","name":"Color Grade 1","node_id":"grade.primary"},{"default_grade":false,"items":[{"available":true,"item":"drt","name":"Display Transform","section":"display_transform","value":"ALDRT"},{"adjustment_id":"drt.film_grain","available":true,"item":"adjustment","name":"Film Grain","section":"look","type":"alcedo.adjustment.film_grain","value":"0.00"}],"kind":"drt_post","name":"DRT and Post Processing","node_id":"drt"}],"version_id":"a1ebc1faf50c6a99480f50479f44c617","version_name":"Default","versions":[{"active":true,"name":"Default","version_id":"a1ebc1faf50c6a99480f50479f44c617"}]}
 ```
 
 The example output is shortened: a Color Grade lists every adjustment of the image (White
@@ -106,14 +106,33 @@ Use the same `version_id` in both calls to work with a specific Version. Check
 `support.skipped_ai_masks` and `support.graph_error` before copying. Combining `items` with
 `whole_graph: true` fails at `/items`. Without the flag, a Mixer graph returns a serial-path
 error. The package fingerprint includes the graph. The package lives in the current project
-and session. When `support.whole_graph_paste` is false, Paste refuses a graph package before
-starting a task or creating a Version. Keep the graph intact. For a second Grade on this photo
-use [nodes.duplicate](nodes.md#nodesduplicate).
+and session. For a second Grade on this photo use [nodes.duplicate](nodes.md#nodesduplicate).
+
+If `support.whole_graph_paste` is true, use the returned package ID to apply the graph to
+another photo in the project. For example, with photo 1 open and photo 2 in the library, use
+the task ID from Paste to wait for photo 2.
+
+```bash
+alcedo-cli --json call adjustments.paste '{"package_id":"package-1","element_ids":[2],"version_name":"Evening","note":"Reuse the landscape branches"}'
+alcedo-cli --json call tasks.wait '{"task_id":"bgtask-2"}'
+alcedo-cli --json call editor.open '{"element_id":2}'
+alcedo-cli --json call nodes.graph '{}'
+```
+
+Check `result.applied_ids` and `result.failures` before opening the target. For a target already
+open in the editor, check `editor.pasted` and `editor.version_id`. A single editor target has
+no background task. The new Version starts at the target import root. The previous Version
+keeps its edits, even when it already has Mixers. A serial package requires a serial destination.
+
+Use the new Grade IDs from `nodes.graph` in `masks.list`, then inspect the mask preview.
+Each Mixer retains its ordered port names. Brush masks refer to the same immutable project
+assets. Missing assets prevent creation of the affected Version. A graph package cannot be
+saved as a preset.
 
 <!-- BEGIN GENERATED: adjustments.copy -->
 Changes state: no.
 
-Copies adjustments of a photo, like Copy Adjustments: builds a package from the chosen items of a Version (the active Version without 'version_id') and returns its 'package_id' for adjustments.paste. Without 'items' every available item is copied, also crop_rotate and color_temp. An entry of 'items' names a node (adjustments.items) and one 'item' of it; an entry without 'item' copies every available item of the node. The package expires on project change or session end. Later edits of the photo do not change it. For Mixer graphs set whole_graph to true and omit items. This captures every connection and ordered input in the open project. Whole-graph Paste is unavailable.
+Copies adjustments of a photo, like Copy Adjustments: builds a package from the chosen items of a Version (the active Version without 'version_id') and returns its 'package_id' for adjustments.paste. Without 'items' every available item is copied, also crop_rotate and color_temp. An entry of 'items' names a node (adjustments.items) and one 'item' of it; an entry without 'item' copies every available item of the node. The package expires on project change or session end. Later edits of the photo do not change it. For Mixer graphs set whole_graph to true and omit items. This captures every connection and ordered input in the open project. Use adjustments.paste in this project.
 
 **Parameters**
 
@@ -196,7 +215,7 @@ alcedo-cli --json call adjustments.copy '{"element_id":1,"items":[{"node_id":"gr
 <!-- BEGIN GENERATED: adjustments.paste -->
 Changes state: yes. In a GUI session it needs agent control (`control.acquire`).
 
-Pastes a package of adjustments.copy onto photos, like Paste Adjustments: each photo gets one new Version (named 'version_name', or Pasted Adjustments) with one commit by the agent. Without 'element_ids' the photos selected in the library (GUI host only). The photo open in the editor pastes first through the editor; 'editor' reports it. The other photos paste in a background task: wait for 'task_id' with tasks.wait; its 'result' lists the pasted photos and each failed photo with the reason. Busy while another Paste or an editor save runs.
+Pastes a package of adjustments.copy onto photos, like Paste Adjustments: each photo gets one new Version (named 'version_name', or Pasted Adjustments) with one commit by the agent. Without 'element_ids' the photos selected in the library (GUI host only). The photo open in the editor pastes first through the editor; 'editor' reports it. The other photos paste in a background task: wait for 'task_id' with tasks.wait; its 'result' lists the pasted photos and each failed photo with the reason. Busy while another Paste or an editor save runs. A whole graph replaces the Grades and Mixers in the new Version only. Read nodes.graph and masks.list for the new IDs. It keeps the target camera profile and as-shot values. Brush masks require their project assets. A serial package cannot paste onto an active Mixer graph.
 
 **Parameters**
 
