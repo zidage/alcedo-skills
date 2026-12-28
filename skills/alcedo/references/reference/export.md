@@ -60,6 +60,7 @@ Exports the photos 'element_ids' into 'out_dir' with the given options (see expo
 | `include_metadata` | boolean | no |  | Write the photo metadata. |
 | `long_edge` | integer | no |  | Long edge in pixels, 256 to 16384. |
 | `out_dir` | string | yes |  | The output folder. It is created when it does not exist. |
+| `output_color` | `drt` \| `srgb` \| `display_p3` \| `adobe_rgb` \| `prophoto` | no |  | drt: the output encoding of the DRT of each photo. srgb, display_p3, adobe_rgb, or prophoto: that SDR encoding and its ICC profile for every SDR photo. |
 | `png_level` | integer | no |  | PNG compression level, 0 to 9. |
 | `print_height` | number | no |  | Print height, more than 0 and at most 100000. |
 | `print_unit` | `mm` \| `cm` \| `in` | no |  | Unit of the print size. |

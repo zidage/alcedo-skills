@@ -154,6 +154,7 @@ Returns the UI values of the open image: the values that the editor panels show,
 | Name | Type | Required | Default | Notes |
 | --- | --- | --- | --- | --- |
 | `fields` | array of string | no |  |  |
+| `node_id` | string | no |  | Explicit Grade ID from nodes.graph. Only fields of that Grade are valid. Selection is unchanged. |
 
 **Result**
 
@@ -162,9 +163,14 @@ Returns the UI values of the open image: the values that the editor panels show,
 | `element_id` | integer | yes |  |
 | `head_commit` | string or null | yes | Hex hash of the head commit; null at the root. |
 | `image_id` | integer | yes |  |
+| `node_id` | string | no | Explicit Grade ID from nodes.graph. Only fields of that Grade are valid. Selection is unchanged. |
 | `state` | string | yes |  |
 | `values` | object | yes |  |
 <!-- END GENERATED: editor.get -->
+
+If you specify `node_id`, the ID must name a Color Grade and the Grade must own every requested field.
+An unknown Grade or a field of Develop or Post fails with `-32602`. Selection stays unchanged.
+See the [portrait example](../workflows.md#light-a-face-on-one-grade).
 
 **Errors**
 
@@ -195,6 +201,7 @@ Sets one field of the open image to a UI value, like releasing a panel control: 
 | Name | Type | Required | Default | Notes |
 | --- | --- | --- | --- | --- |
 | `field` | string | yes |  |  |
+| `node_id` | string | no |  | Explicit Grade ID from nodes.graph. Only fields of that Grade are valid. Selection is unchanged. |
 | `note` | string | no |  | A note for the commits of this call. The History panel shows it with the author agent. |
 | `value` | number or object | yes |  | The UI value: a number for a scalar field, an object for an object or Model field. editor.catalog gives the range, the properties, and the Model shape. |
 
@@ -204,9 +211,14 @@ Sets one field of the open image to a UI value, like releasing a panel control: 
 | --- | --- | --- | --- |
 | `field` | string | yes |  |
 | `head_commit` | string or null | yes | Hex hash of the head commit; null at the root. |
+| `node_id` | string | no | Explicit Grade ID from nodes.graph. Only fields of that Grade are valid. Selection is unchanged. |
 | `value` | number or object or null | yes |  |
 | `values` | object | yes |  |
 <!-- END GENERATED: editor.set -->
+
+If you specify `node_id`, the ID must name a Color Grade and the Grade must own every requested field.
+An unknown Grade or a field of Develop or Post fails with `-32602`. Selection stays unchanged.
+See the [portrait example](../workflows.md#light-a-face-on-one-grade).
 
 `values` has each field that the call wrote. It is one field, except for a write of `odt` that
 changes the method: method `film_print` turns on `film_grain` at 100 when it is 0, and another
@@ -247,7 +259,7 @@ alcedo-cli --json call editor.set '{"field":"color_temp","value":{"mode":"custom
 <!-- BEGIN GENERATED: editor.batch_set -->
 Changes state: yes. In a GUI session it needs agent control (`control.acquire`).
 
-Sets several fields in order. Each change that alters a value is one history commit, applied after the frame of the previous one. The first change that fails stops the batch: the error data has 'applied' (the changes before it, which stay) and 'head_commit'. A change whose frame fails to render is committed and stays, so 'applied' counts it. Each commit has the author agent and the optional 'note'. A change of the 'odt' method follows the film_grain rule of editor.set unless a change of the batch writes film_grain; the rule commit belongs to that change and 'values' then lists film_grain.
+Set 1 to 64 fields. Use node_id to address one Grade without selecting it. With grouped=true, node_id is required. Submit distinct Grade fields for one Undo step. For a grouped edit, an invalid field or journal failure changes nothing. Equal values add no commit. By default, each change that alters a value is one history commit, applied after the frame of the previous one. The first change that fails stops the batch: the error data has 'applied' (the changes before it, which stay) and 'head_commit'. A change whose frame fails to render is committed and stays, so 'applied' counts it. Each commit has the author agent and the optional 'note'. A change of the 'odt' method follows the film_grain rule of editor.set unless a change of the batch writes film_grain; the rule commit belongs to that change and 'values' then lists film_grain.
 
 **Parameters**
 
@@ -256,6 +268,8 @@ Sets several fields in order. Each change that alters a value is one history com
 | `changes` | array of object | yes |  | at least 1 item(s). |
 | `changes[].field` | string | yes |  |  |
 | `changes[].value` | number or object | yes |  | The UI value: a number for a scalar field, an object for an object or Model field. editor.catalog gives the range, the properties, and the Model shape. |
+| `grouped` | boolean | no |  | Commit distinct fields of node_id together. Default false. |
+| `node_id` | string | no |  | Explicit Grade ID from nodes.graph. Only fields of that Grade are valid. Selection is unchanged. |
 | `note` | string | no |  | A note for the commits of this call. The History panel shows it with the author agent. |
 
 **Result**
@@ -264,8 +278,25 @@ Sets several fields in order. Each change that alters a value is one history com
 | --- | --- | --- | --- |
 | `applied` | integer | yes |  |
 | `head_commit` | string or null | yes | Hex hash of the head commit; null at the root. |
+| `node_id` | string | no | Explicit Grade ID from nodes.graph. Only fields of that Grade are valid. Selection is unchanged. |
 | `values` | object | yes |  |
 <!-- END GENERATED: editor.batch_set -->
+
+Use `node_id` from [nodes.graph](nodes.md#nodesgraph) to edit one Grade without changing the selection.
+With `grouped: true`, supply that ID and use each Grade field once. The session checks all values
+before it writes one history entry. A bad field, duplicate field or journal error leaves the Grade
+and head unchanged. If all values already match, the command succeeds without adding an entry.
+`applied` counts accepted inputs, including unchanged values. After a frame error, check
+`head_commit` before another edit. One Undo restores all changed fields.
+
+```bash
+alcedo-cli --json call editor.batch_set '{"node_id":"grade.primary","grouped":true,"changes":[{"field":"exposure","value":0.5},{"field":"shadows","value":20}],"note":"Lift the valley"}'
+```
+
+Use a separate call for Develop fields such as `color_temp`. See the
+[lower slope example](../workflows.md#adjust-a-lower-slope-on-a-parallel-branch) for a local edit.
+
+**Sequential mode (default)**
 
 The shape of all changes (a `field` and a `value` each, at most 64) is checked before the first
 one is applied; the field and the value of each change are checked when it is applied. In a GUI
@@ -286,7 +317,7 @@ rule belongs to its `odt` change, so `applied` does not count it, and `values` l
 - `-32007`: the frame of a change failed to render, as for `editor.set`. That change is
   committed, so `data.applied` counts it.
 
-The changes apply in order and each one makes a commit. When a change fails, the changes before
+In sequential mode, each effective change makes a commit. When a change fails, the changes before
 it stay: `data.applied` is their number and `data.head_commit` the head after them, for example
 `{"applied":1,"head_commit":"9b8b...","pointer":"/changes/1/value","reason":"contrast must be in
 [-100, 100]"}`. Undo them with `editor.undo` if you want all or nothing.

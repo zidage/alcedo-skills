@@ -30,6 +30,12 @@ No parameters other than `timeout_ms`.
 | `model.reason` | string or null | yes |  |
 | `model.version` | string or null | yes |  |
 | `photo` | object or null | yes |  |
+| `photo.element_id` | integer | yes |  |
+| `photo.enabled` | boolean | yes |  |
+| `photo.error` | object or null | yes | The AI Denoise error of the last frame (kind, text); null after a frame without one. |
+| `photo.image_id` | integer | yes |  |
+| `photo.model_version` | string or null | yes | The model version that the switch recorded when it was turned on; null while it is off. |
+| `photo.sensor` | `bayer` \| `xtrans` \| `other` \| `unknown` | yes | The sensor of the RAW file. AI Denoise supports bayer only; unknown while the file is read or when it cannot be read. |
 <!-- END GENERATED: denoise.status -->
 
 `available` is true when this computer has a device for the model: a Direct3D 12 GPU on

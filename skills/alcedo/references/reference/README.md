@@ -16,11 +16,13 @@ written by hand. Every command also accepts
 | [Session](session.md) | `session.ping`, `session.describe`, `state.get`, `session.shutdown` |
 | [Control](control.md) | `control.acquire`, `control.release`, `control.get` |
 | [Project](project.md) | `project.create`, `project.open`, `project.save`, `project.close`, `project.maintenance.scan`, `project.maintenance.findings`, `project.maintenance.remove_selected` |
-| [Library](library.md) | `library.import`, `library.folders`, `library.folder.create`, `library.folder.rename`, `library.folder.move`, `library.folder.delete`, `library.link`, `library.list`, `library.stats`, `library.info`, `library.thumbnail`, `library.thumbnails`, `library.rate`, `library.color_label`, `library.delete_mark`, `library.color_labels`, `library.color_label_name.set`, `library.delete`, `library.mounts`, `library.mount`, `library.sync`, `library.unmount`, `library.mount.locate`, `library.mount.locate_photo`, `library.mount.remove_missing`, `library.mounts.wait_idle`, `library.volumes.arrived`, `library.selection.get`, `library.selection.set` |
+| [Library](library.md) | `library.import`, `library.folders`, `library.folder.create`, `library.folder.rename`, `library.folder.move`, `library.folder.delete`, `library.link`, `library.list`, `library.stats`, `library.info`, `library.thumbnail`, `library.thumbnails`, `library.rate`, `library.color_label`, `library.delete_mark`, `library.color_labels`, `library.color_label_name.set`, `library.delete`, `library.mounts`, `library.mount`, `library.sync`, `library.unmount`, `library.mount.locate`, `library.mount.locate_photo`, `library.mount.move`, `library.mount.move_folder`, `library.mount.remove_missing`, `library.mounts.wait_idle`, `library.volumes.arrived`, `library.selection.get`, `library.selection.set` |
 | [Tasks](tasks.md) | `tasks.list`, `tasks.wait`, `tasks.cancel` |
 | [Editor](editor.md) | `editor.open`, `editor.close`, `editor.catalog`, `editor.get`, `editor.set`, `editor.batch_set`, `editor.undo`, `editor.redo`, `editor.history`, `editor.actions` |
 | [Render](render.md) | `render.preview` |
-| [Nodes](nodes.md) | `nodes.list`, `nodes.set_visibility` |
+| [Nodes](nodes.md) | `nodes.list`, `nodes.set_visibility`, `nodes.graph`, `nodes.create`, `nodes.duplicate`, `nodes.insert`, `nodes.rewire`, `nodes.rename`, `nodes.set_protection`, `nodes.set_mix`, `nodes.move`, `nodes.remove` |
+| [Mixers](mixers.md) | `mixers.add_input`, `mixers.reconnect`, `mixers.remove_input`, `mixers.reorder`, `mixers.convert`, `mixers.set_mode`, `mixers.remove` |
+| [Masks](masks.md) | `masks.list`, `masks.add`, `masks.update`, `masks.set_operation`, `masks.move`, `masks.remove` |
 | [Versions](versions.md) | `versions.list`, `versions.create`, `versions.branch`, `versions.checkout`, `versions.rename`, `versions.remove` |
 | [Adjustments](adjustments.md) | `adjustments.items`, `adjustments.copy`, `adjustments.paste` |
 | [Presets](presets.md) | `presets.list`, `presets.save`, `presets.apply` |

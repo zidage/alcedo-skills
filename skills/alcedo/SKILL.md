@@ -22,6 +22,7 @@ the first time:
 | Find a LUT of the user's LUT library and apply it | `references/reference/lut.md` |
 | Simulate a film stock and a print (Film Print) | `references/reference/film.md`, `references/workflows.md` (Make a film print look) |
 | Remove the noise of a high ISO photo (AI Denoise) | `references/reference/denoise.md`, `references/workflows.md` (Remove noise with AI Denoise) |
+| Local edits, mask placement and Mixer inputs | `references/workflows.md` (Light a face on one Grade), `references/reference/nodes.md`, `mixers.md`, `masks.md` |
 | Known limits | `references/limits.md` |
 
 ## Before you start

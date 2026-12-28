@@ -850,7 +850,7 @@ alcedo-cli --json call library.color_label_name.set '{"code":"red","name":""}'
 <!-- BEGIN GENERATED: library.delete -->
 Changes state: yes. In a GUI session it needs agent control (`control.acquire`).
 
-Deletes 'element_ids'. With scope 'project' the photos leave the project; this needs the root folder as the current folder. With scope 'album' they leave the album 'folder_id', or the current album without it; a 'folder_id' that no folder has answers -32002 with data.error 'unknown_folder'. A photo that a task holds (a mark, rating, or paste adjustments batch that is saving) and a mounted photo in a delete from the project stay; 'skipped_ids' lists them, and the other photos are deleted. Answers -32002 (rejected) when a task holds every photo or another delete runs. Send it again after tasks.wait. A delete that the mounted folder rules refuse for every photo answers -32002 with data.error 'mounted_folder_structure_is_read_only', 'mounted_photo_is_present', or 'mounted_photo_is_missing'; the Delete mark stays available. Other start failures answer -32007 (failed).
+Deletes 'element_ids'. With scope 'project' the photos leave the project; this needs the root folder as the current folder. With scope 'album' they leave the album 'folder_id', or the current album without it; a 'folder_id' that no folder has answers -32002 with data.error 'unknown_folder'. A photo that a task holds (a mark, rating, or paste adjustments batch that is saving) and a mounted photo in a delete from the project stay; 'skipped_ids' lists them, and the other photos are deleted. Answers -32002 (rejected) when a task holds every photo or another delete runs. Send it again after tasks.wait. A delete that the mounted folder rules refuse for every photo answers -32002 with data.error 'mounted_folder_structure_is_read_only', 'mounted_photo_is_present', or 'mounted_photo_is_missing'; the Delete mark stays available. Other start failures answer -32007 (failed). 'mounted_files': 'keep' (the default) keeps each mounted photo and its file. 'trash' needs the scope 'project': it moves the file of each mounted photo to the trash of the operating system and removes the photo from the project with its edit history and its Versions; a missing mounted photo leaves the project. The files of the ordinary photos stay. A mounted photo whose file stays is in 'failed_ids', and 'file_failures' gives its reason: 'file_stays' (the volume has no trash, or another application uses the file), 'file_changed' (the file is not the file that the last scan read), 'mount_offline', or 'storage_failure'. When no photo was deleted, the -32007 answer has data.file_failures. The command has no permanent delete. While the current folder is a mounted folder, the scope of a delete with 'trash' is 'project'.
 
 **Parameters**
 
@@ -858,6 +858,7 @@ Deletes 'element_ids'. With scope 'project' the photos leave the project; this n
 | --- | --- | --- | --- | --- |
 | `element_ids` | array of integer | yes |  | at least 1 item(s); each item at least 1. |
 | `folder_id` | integer | no |  | 1 to 4294967295. Scope 'album' only: the album, from library.folders; the current album by default. |
+| `mounted_files` | `keep` \| `trash` | no |  | What the delete does with the file of a mounted photo; 'keep' by default. 'trash' needs the scope 'project'. |
 | `scope` | `project` \| `album` | yes |  |  |
 
 **Result**
@@ -866,6 +867,7 @@ Deletes 'element_ids'. With scope 'project' the photos leave the project; this n
 | --- | --- | --- | --- |
 | `deleted_ids` | array | yes |  |
 | `failed_ids` | array | yes |  |
+| `file_failures` | array | no |  |
 | `skipped_ids` | array | yes |  |
 <!-- END GENERATED: library.delete -->
 
@@ -1439,4 +1441,68 @@ alcedo-cli --session gui --json call library.selection.set '{"element_ids":[41]}
 
 ```json
 {"items":[{"element_id":41,"file_name":"DSC02240.ARW","image_id":41}]}
+```
+
+## `library.mount.move`
+
+<!-- BEGIN GENERATED: library.mount.move -->
+Changes state: yes. In a GUI session it needs agent control (`control.acquire`).
+
+Moves the files of the mounted photos 'element_ids' to the disk directory of the folder 'folder_id': the root collection of a mounted folder or a collection below it, from library.folders. This command moves files of the user on the disk. A file keeps its name, and it never replaces a file: a taken name leaves the file in its directory. Each moved photo keeps its element, edit history, marks, and collection links. Only a present photo of the mount of the folder moves. Returns 'moved_ids', 'failed' (each photo that stays, with 'element_id' and 'reason': 'name_taken', 'file_changed' (the file is not the file of the last scan; no command ran), 'file_stays' (the move failed), 'other_volume', 'not_in_mount', 'photo_is_missing', 'already_in_folder', or 'locked' (a task changes the photo)), and 'message'. A scan of the mount starts after the move; it removes a mounted collection whose directory holds no supported file. A refusal answers -32002 (rejected) with data.error 'unknown_folder', 'folder_not_mounted', 'folder_not_in_mount', or 'directory_unreachable'.
+
+**Parameters**
+
+| Name | Type | Required | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `element_ids` | array of integer | yes |  | at least 1 item(s); each item at least 1. |
+| `folder_id` | integer | yes |  | 1 to 4294967295. A folder id from library.folders. |
+
+**Result**
+
+| Field | Type | Always | Notes |
+| --- | --- | --- | --- |
+| `failed` | array of object | yes |  |
+| `failed[].element_id` | integer | yes |  |
+| `failed[].reason` | string | yes |  |
+| `message` | string | yes |  |
+| `moved_ids` | array | yes |  |
+<!-- END GENERATED: library.mount.move -->
+
+This moves source files on disk. Confirm the files and destination before use.
+Check each entry in `failed` even on success. A name conflict leaves the file in its original folder.
+
+```bash
+alcedo-cli --json call library.mount.move '{"element_ids":[15,17],"folder_id":24}'
+```
+
+## `library.mount.move_folder`
+
+<!-- BEGIN GENERATED: library.mount.move_folder -->
+Changes state: yes. In a GUI session it needs agent control (`control.acquire`).
+
+Moves the mounted collection 'folder_id', with its disk directory and each entry in it, below the collection 'parent_folder_id' of the same mounted folder: its root collection or a collection below it, from library.folders. This command moves a directory of the user on the disk. The directory keeps its name. A move never merges two directories and never replaces an entry. The collection, its child collections, and its photos keep their ids, edit histories, marks, and collection links. Returns 'moved', 'folder_id', 'photo_count' (the photos whose path changed; 0 when 'moved' is false), 'message', and, when 'moved' is false, 'reason': 'name_taken' (the destination has a directory or a collection with the name), 'folder_changed' (the path of the collection has no directory now, or a link; no command ran), 'folder_stays' (the move failed: an application has a file of the directory open, or the directory is read-only), 'other_volume', 'photo_locked' (a task uses a photo of the collection; no command ran), 'already_in_folder', or 'into_own_subtree'. A scan of the mounted folder starts after the move. A refusal answers -32002 (rejected) with data.error 'unknown_folder', 'folder_not_mounted', 'folder_not_in_mount' (the root collection of a mounted folder as 'folder_id', or a parent of another mounted folder or of none), or 'directory_unreachable'. library.folder.move does not move a mounted collection.
+
+**Parameters**
+
+| Name | Type | Required | Default | Notes |
+| --- | --- | --- | --- | --- |
+| `folder_id` | integer | yes |  | 1 to 4294967295. A folder id from library.folders. |
+| `parent_folder_id` | integer | yes |  | 1 to 4294967295. The new parent folder. |
+
+**Result**
+
+| Field | Type | Always | Notes |
+| --- | --- | --- | --- |
+| `folder_id` | integer | yes |  |
+| `message` | string | yes |  |
+| `moved` | boolean | yes |  |
+| `photo_count` | integer | yes |  |
+| `reason` | string | no |  |
+<!-- END GENERATED: library.mount.move_folder -->
+
+This moves the whole directory on disk. Confirm its contents and destination before use.
+Check `moved` and `reason`. A folder cannot move below its own descendant.
+
+```bash
+alcedo-cli --json call library.mount.move_folder '{"folder_id":24,"parent_folder_id":12}'
 ```

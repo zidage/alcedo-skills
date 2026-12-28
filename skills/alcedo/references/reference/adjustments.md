@@ -14,7 +14,7 @@ keep the values of the photo as imported.
 <!-- BEGIN GENERATED: adjustments.items -->
 Changes state: no.
 
-Lists the Versions of a photo and the items of one Version that adjustments.copy can copy, like the Copy Adjustments dialog: the Develop node (raw_decode, color_temp, lens_calib, crop_rotate), each Color Grade (enabled, mix, each adjustment, masks), and the DRT/Post node (drt and each post adjustment). An item with 'available' false has nothing to copy (a Color Grade without Masks).
+Lists the Versions of a photo and the items of one Version that adjustments.copy can copy, like the Copy Adjustments dialog: the Develop node (raw_decode, color_temp, lens_calib, crop_rotate), each Color Grade (enabled, mix, each adjustment, masks), and the DRT/Post node (drt and each post adjustment). An item with 'available' false has nothing to copy (a Color Grade without Masks). Check support before copying. Serial selections omit detached Grades. Whole graphs include detached Grades and Mixers. AI masks are excluded. An expression that needs one blocks whole-graph copy.
 
 **Parameters**
 
@@ -30,6 +30,7 @@ Lists the Versions of a photo and the items of one Version that adjustments.copy
 | `element_id` | integer | yes |  |
 | `nodes` | array of object | yes |  |
 | `nodes[].default_grade` | boolean | no |  |
+| `nodes[].detached` | boolean | no |  |
 | `nodes[].items` | array of object | yes |  |
 | `nodes[].items[].adjustment_id` | string | no |  |
 | `nodes[].items[].available` | boolean | yes |  |
@@ -41,6 +42,15 @@ Lists the Versions of a photo and the items of one Version that adjustments.copy
 | `nodes[].kind` | string | yes |  |
 | `nodes[].name` | string | yes |  |
 | `nodes[].node_id` | string | yes |  |
+| `support` | object | yes |  |
+| `support.graph_error` | string | yes |  |
+| `support.serial_items` | boolean | yes |  |
+| `support.skipped_ai_masks` | array of object | yes |  |
+| `support.skipped_ai_masks[].mask_id` | string | yes |  |
+| `support.skipped_ai_masks[].name` | string | yes |  |
+| `support.skipped_ai_masks[].node_id` | string | yes |  |
+| `support.whole_graph` | boolean | yes |  |
+| `support.whole_graph_paste` | boolean | yes |  |
 | `version_id` | string | yes |  |
 | `version_name` | string | yes |  |
 | `versions` | array of object | yes |  |
@@ -49,10 +59,10 @@ Lists the Versions of a photo and the items of one Version that adjustments.copy
 | `versions[].version_id` | string | yes |  |
 <!-- END GENERATED: adjustments.items -->
 
-The nodes are in document order: the Develop node `develop`, each Color Grade (for example
-`grade.primary`), and the DRT/Post node `drt`. `value` is the text that the Copy Adjustments
-dialog shows; it is for reading, not for writing. The photo can be open in the editor or not;
-the open photo is read with its edits that are not saved yet.
+The list starts with Develop. Connected Grades follow in producer order, then detached Grades
+and DRT/Post. To inspect Mixer ports and edges, open the photo and use `nodes.graph`. The
+`value` field shows the text from Copy Adjustments. The open photo includes committed edits
+that have yet to be saved to disk.
 
 **Errors**
 
@@ -67,7 +77,7 @@ alcedo-cli --json call adjustments.items '{"element_id":1}'
 ```
 
 ```json
-{"element_id":1,"nodes":[{"default_grade":false,"items":[{"available":true,"item":"raw_decode","name":"RAW Decode","section":"raw","value":"default, highlights On"},{"available":true,"item":"color_temp","name":"White Balance","section":"raw","value":"As Shot"},{"available":true,"item":"lens_calib","name":"Lens Correction","section":"raw","value":"Off"},{"available":true,"item":"crop_rotate","name":"Crop and Rotate","section":"geometry","value":"0.0 deg"}],"kind":"develop","name":"RAW and Geometry","node_id":"develop"},{"default_grade":true,"items":[{"available":true,"item":"enabled","name":"Enabled","section":"node","value":"On"},{"available":true,"item":"mix","name":"Mix","section":"node","value":"1.00"},{"adjustment_id":"grade.primary.exposure","available":true,"item":"adjustment","name":"Exposure","section":"tone","type":"alcedo.adjustment.exposure","value":"0.80"},{"adjustment_id":"grade.primary.contrast","available":true,"item":"adjustment","name":"Contrast","section":"tone","type":"alcedo.adjustment.contrast","value":"14.00"},{"adjustment_id":"grade.primary.saturation","available":true,"item":"adjustment","name":"Saturation","section":"look","type":"alcedo.adjustment.saturation","value":"1.30"},{"available":false,"item":"masks","name":"Masks","section":"masks","value":""}],"kind":"color_grade","name":"Color Grade 1","node_id":"grade.primary"},{"default_grade":false,"items":[{"available":true,"item":"drt","name":"Display Transform","section":"display_transform","value":"ALDRT"},{"adjustment_id":"drt.film_grain","available":true,"item":"adjustment","name":"Film Grain","section":"look","type":"alcedo.adjustment.film_grain","value":"0.00"}],"kind":"drt_post","name":"DRT and Post Processing","node_id":"drt"}],"version_id":"a1ebc1faf50c6a99480f50479f44c617","version_name":"Default","versions":[{"active":true,"name":"Default","version_id":"a1ebc1faf50c6a99480f50479f44c617"}]}
+{"element_id":1,"support":{"serial_items":true,"whole_graph":true,"whole_graph_paste":true,"graph_error":"","skipped_ai_masks":[]},"nodes":[{"default_grade":false,"items":[{"available":true,"item":"raw_decode","name":"RAW Decode","section":"raw","value":"default, highlights On"},{"available":true,"item":"color_temp","name":"White Balance","section":"raw","value":"As Shot"},{"available":true,"item":"lens_calib","name":"Lens Correction","section":"raw","value":"Off"},{"available":true,"item":"crop_rotate","name":"Crop and Rotate","section":"geometry","value":"0.0 deg"}],"kind":"develop","name":"RAW and Geometry","node_id":"develop"},{"default_grade":true,"items":[{"available":true,"item":"enabled","name":"Enabled","section":"node","value":"On"},{"available":true,"item":"mix","name":"Mix","section":"node","value":"1.00"},{"adjustment_id":"grade.primary.exposure","available":true,"item":"adjustment","name":"Exposure","section":"tone","type":"alcedo.adjustment.exposure","value":"0.80"},{"adjustment_id":"grade.primary.contrast","available":true,"item":"adjustment","name":"Contrast","section":"tone","type":"alcedo.adjustment.contrast","value":"14.00"},{"adjustment_id":"grade.primary.saturation","available":true,"item":"adjustment","name":"Saturation","section":"look","type":"alcedo.adjustment.saturation","value":"1.30"},{"available":false,"item":"masks","name":"Masks","section":"masks","value":""}],"kind":"color_grade","name":"Color Grade 1","node_id":"grade.primary"},{"default_grade":false,"items":[{"available":true,"item":"drt","name":"Display Transform","section":"display_transform","value":"ALDRT"},{"adjustment_id":"drt.film_grain","available":true,"item":"adjustment","name":"Film Grain","section":"look","type":"alcedo.adjustment.film_grain","value":"0.00"}],"kind":"drt_post","name":"DRT and Post Processing","node_id":"drt"}],"version_id":"a1ebc1faf50c6a99480f50479f44c617","version_name":"Default","versions":[{"active":true,"name":"Default","version_id":"a1ebc1faf50c6a99480f50479f44c617"}]}
 ```
 
 The example output is shortened: a Color Grade lists every adjustment of the image (White
@@ -77,10 +87,52 @@ Film Grain.
 
 ## `adjustments.copy`
 
+Copy a transferable Grade by its `node_id`. Include the Masks item to transfer the analytic masks.
+Paste preserves the fractions of image width and height. On a photo with another aspect ratio,
+inspect the new mask overlay. Check the returned `skipped_ai_masks` list. A group that needs an
+excluded AI operand cannot be copied intact.
+
+Read `support` in `adjustments.items` for the source Version. When `serial_items` is true,
+the usual item selection works on the serial path. It omits rows marked `detached`.
+When `whole_graph` is true, the following call captures every Grade, including detached Grades,
+and each Mixer with its input order, Layer mode and connections.
+
+```bash
+alcedo-cli --json call adjustments.items '{"element_id":1}'
+alcedo-cli --json call adjustments.copy '{"element_id":1,"whole_graph":true}'
+```
+
+Use the same `version_id` in both calls to work with a specific Version. Check
+`support.skipped_ai_masks` and `support.graph_error` before copying. Combining `items` with
+`whole_graph: true` fails at `/items`. Without the flag, a Mixer graph returns a serial-path
+error. The package fingerprint includes the graph. The package lives in the current project
+and session. For a second Grade on this photo use [nodes.duplicate](nodes.md#nodesduplicate).
+
+If `support.whole_graph_paste` is true, use the returned package ID to apply the graph to
+another photo in the project. For example, with photo 1 open and photo 2 in the library, use
+the task ID from Paste to wait for photo 2.
+
+```bash
+alcedo-cli --json call adjustments.paste '{"package_id":"package-1","element_ids":[2],"version_name":"Evening","note":"Reuse the landscape branches"}'
+alcedo-cli --json call tasks.wait '{"task_id":"bgtask-2"}'
+alcedo-cli --json call editor.open '{"element_id":2}'
+alcedo-cli --json call nodes.graph '{}'
+```
+
+Check `result.applied_ids` and `result.failures` before opening the target. For a target already
+open in the editor, check `editor.pasted` and `editor.version_id`. A single editor target has
+no background task. The new Version starts at the target import root. The previous Version
+keeps its edits, even when it already has Mixers. A serial package requires a serial destination.
+
+Use the new Grade IDs from `nodes.graph` in `masks.list`, then inspect the mask preview.
+Each Mixer retains its ordered port names. Brush masks refer to the same immutable project
+assets. Missing assets prevent creation of the affected Version. A graph package cannot be
+saved as a preset.
+
 <!-- BEGIN GENERATED: adjustments.copy -->
 Changes state: no.
 
-Copies adjustments of a photo, like Copy Adjustments: builds a package from the chosen items of a Version (the active Version without 'version_id') and returns its 'package_id' for adjustments.paste. Without 'items' every available item is copied, also crop_rotate and color_temp. An entry of 'items' names a node (adjustments.items) and one 'item' of it; an entry without 'item' copies every available item of the node. The package keeps the copied values for the session; later edits of the photo do not change it.
+Copies adjustments of a photo, like Copy Adjustments: builds a package from the chosen items of a Version (the active Version without 'version_id') and returns its 'package_id' for adjustments.paste. Without 'items' every available item is copied, also crop_rotate and color_temp. An entry of 'items' names a node (adjustments.items) and one 'item' of it; an entry without 'item' copies every available item of the node. The package expires on project change or session end. Later edits of the photo do not change it. For Mixer graphs set whole_graph to true and omit items. This captures every connection and ordered input in the open project. Use adjustments.paste in this project.
 
 **Parameters**
 
@@ -92,12 +144,14 @@ Copies adjustments of a photo, like Copy Adjustments: builds a package from the 
 | `items[].item` | `enabled` \| `mix` \| `adjustment` \| `masks` \| `drt` \| `raw_decode` \| `color_temp` \| `lens_calib` \| `crop_rotate` | no |  | enabled and mix: node values of a Color Grade. adjustment: one adjustment, with adjustment_id. masks: all Masks of a Color Grade. drt: the display transform. raw_decode, color_temp, lens_calib, crop_rotate: the Develop fields. |
 | `items[].node_id` | string | yes |  |  |
 | `version_id` | string | no |  | Hex id of a Version (adjustments.items); the active Version without it. |
+| `whole_graph` | boolean | no |  | Capture all Grades and Mixers. Omit items. |
 
 **Result**
 
 | Field | Type | Always | Notes |
 | --- | --- | --- | --- |
 | `element_id` | integer | yes |  |
+| `fingerprint` | string | yes |  |
 | `items` | array of object | yes |  |
 | `items[].adjustment_id` | string | no |  |
 | `items[].item` | string | yes |  |
@@ -112,6 +166,7 @@ Copies adjustments of a photo, like Copy Adjustments: builds a package from the 
 | `skipped_ai_masks[].node_id` | string | yes |  |
 | `version_id` | string | yes |  |
 | `version_name` | string | yes |  |
+| `whole_graph` | boolean | yes |  |
 <!-- END GENERATED: adjustments.copy -->
 
 Choose the items with care. Without `items`, the package also holds `crop_rotate` and
@@ -144,7 +199,8 @@ alcedo-cli --json call adjustments.copy '{"element_id":1,"items":[{"node_id":"gr
 {"element_id":1,"items":[{"item":"enabled","name":"Enabled","node_id":"grade.primary","node_name":"Color Grade 1","value":"On"},{"item":"mix","name":"Mix","node_id":"grade.primary","node_name":"Color Grade 1","value":"1.00"},{"adjustment_id":"grade.primary.exposure","item":"adjustment","name":"Exposure","node_id":"grade.primary","node_name":"Color Grade 1","value":"0.80"},{"adjustment_id":"grade.primary.contrast","item":"adjustment","name":"Contrast","node_id":"grade.primary","node_name":"Color Grade 1","value":"14.00"}],"package_id":"package-1","version_id":"a1ebc1faf50c6a99480f50479f44c617","version_name":"Default"}
 ```
 
-The example output is shortened to four of the copied items.
+This shortened reply shows four items. The full reply also includes `fingerprint`,
+`whole_graph` and `skipped_ai_masks`.
 
 ```bash
 alcedo-cli --json call adjustments.copy '{"element_id":1,"items":[{"node_id":"grade.nope"}]}'
@@ -159,7 +215,7 @@ alcedo-cli --json call adjustments.copy '{"element_id":1,"items":[{"node_id":"gr
 <!-- BEGIN GENERATED: adjustments.paste -->
 Changes state: yes. In a GUI session it needs agent control (`control.acquire`).
 
-Pastes a package of adjustments.copy onto photos, like Paste Adjustments: each photo gets one new Version (named 'version_name', or Pasted Adjustments) with one commit by the agent. Without 'element_ids' the photos selected in the library (GUI host only). The photo open in the editor pastes first through the editor; 'editor' reports it. The other photos paste in a background task: wait for 'task_id' with tasks.wait; its 'result' lists the pasted photos and each failed photo with the reason. Busy while another Paste or an editor save runs.
+Pastes a package of adjustments.copy onto photos, like Paste Adjustments: each photo gets one new Version (named 'version_name', or Pasted Adjustments) with one commit by the agent. Without 'element_ids' the photos selected in the library (GUI host only). The photo open in the editor pastes first through the editor; 'editor' reports it. The other photos paste in a background task: wait for 'task_id' with tasks.wait; its 'result' lists the pasted photos and each failed photo with the reason. Busy while another Paste or an editor save runs. A whole graph replaces the Grades and Mixers in the new Version only. Read nodes.graph and masks.list for the new IDs. It keeps the target camera profile and as-shot values. Brush masks require their project assets. A serial package cannot paste onto an active Mixer graph.
 
 **Parameters**
 
